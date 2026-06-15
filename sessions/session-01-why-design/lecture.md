@@ -3,7 +3,6 @@
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 
 **Before you start**
-- Skim **HFDP** Intro + Ch. 1 and **Clean Architecture** Ch. 1–2. You don't need to finish them first — this lesson stands alone — but they're the deeper version of what's here.
 - You should be comfortable with classes, interfaces, and inheritance in some OO language. Examples are in Java.
 
 **By the end you'll be able to:**
@@ -14,27 +13,19 @@
 
 ---
 
-## Part 1 — Why does design even matter?
+## Why does design even matter?
 
 Here's the uncomfortable framing we'll use all course: **the point of good design is to keep the next change cheap.** Not elegance. Not cleverness. Cost. A design is good exactly to the degree that the *next* feature is easy to add and hard to break.
 
 You can watch a design go bad from the outside, without reading a line of code. The team grows — more engineers every quarter — but the output flattens. Velocity drops toward zero. Everyone is busy; nothing ships. That curve, more people producing less, is the visible signature of a structural mess.
 
-```mermaid
-xychart
-    title "Input: Engineering Staff"
-    x-axis ["Y1","Y2","Y3","Y4","Y5","Y6","Y7","Y8"]
-    y-axis "Headcount" 0 --> 1300
-    bar [20, 50, 80, 150, 320, 600, 850, 1200]
-```
+As the engineering payroll climbs release after release…
 
-```mermaid
-xychart
-    title "Output: Productivity (Features / Release)"
-    x-axis ["Y1","Y2","Y3","Y4","Y5","Y6","Y7","Y8"]
-    y-axis "%" 0 --> 100
-    line [100, 80, 55, 30, 15, 8, 5, 3]
-```
+![Monthly payroll grows steeply with each release](./assets/headcount-growth.png)
+
+…productivity per release does the opposite:
+
+![Productivity per release collapses toward zero](./assets/productivity-decline.png)
 
 *Effort is completely divorced from output.*
 
@@ -44,7 +35,7 @@ So why does anyone let it happen? Because of a trade everyone makes at least onc
 
 ---
 
-## Part 2 — What bad design actually feels like
+## What bad design actually feels like
 
 Rot has three named symptoms. Learning to name them is half the battle, because you can't fight a problem you can only vaguely feel.
 
@@ -56,11 +47,11 @@ Rot has three named symptoms. Learning to name them is half the battle, because 
 
 Everything else in this course — every principle, every technique — exists to push back on at least one of these three.
 
-> **Pause.** Take the painful codebase from Part 1. Which of the three was it mostly — rigid, fragile, or immobile? Often it's two at once. Name them.
+> **Pause.** Take the painful codebase from the previous section. Which of the three was it mostly — rigid, fragile, or immobile? Often it's two at once. Name them.
 
 ---
 
-## Part 3 — The two values of software
+## The two values of software
 
 Every system you build delivers two different kinds of value, and they quietly compete.
 
@@ -70,10 +61,12 @@ The second is **structure**: keeping the software *soft* — easy to change. Nob
 
 Put those on Eisenhower's urgent/important grid and you find the trap:
 
-- Behavior is **urgent**, sometimes important.
-- Structure is **important**, never urgent.
+![Eisenhower's matrix — urgent vs. important](./assets/eisenhower-matrix.png)
 
-Urgent always wins the daily fight — that's what "urgent" means. So structure only survives if someone deliberately fights for it. Left alone, it loses every time, and you get the rot from Part 2.
+- Behavior is **urgent**, sometimes important — it lands in the top row.
+- Structure is **important**, never urgent — it sits in the right column but never the top-right corner in anyone's daily triage.
+
+Urgent always wins the daily fight — that's what "urgent" means. So structure only survives if someone deliberately fights for it. Left alone, it loses every time, and you get the rot described in the previous section.
 
 Why is structure the bigger value over a system's life? Consider two programs:
 
@@ -83,7 +76,7 @@ That's the whole argument for this course in one sentence.
 
 ---
 
-## Part 4 — Three OO tools you'll lean on
+## Three OO tools you'll lean on
 
 We'll use three object-oriented ideas constantly. Today, the plain versions — we sharpen them in later sessions.
 
@@ -99,7 +92,7 @@ Inheritance is a rigid, static relationship. A small change to a base class can 
 
 ---
 
-## Part 5 — Worked walkthrough: SimUDuck
+## Worked walkthrough: SimUDuck
 
 We're building a duck-pond simulator. Every duck extends a `Duck` base class. Subclasses inherit `quack()` and `swim()` and supply their own `display()`.
 

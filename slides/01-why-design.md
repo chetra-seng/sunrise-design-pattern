@@ -71,25 +71,15 @@ That curve — more people, less output — is what a **structural mess** looks 
 layout: two-cols
 ---
 
-```mermaid {scale: 0.6}
-xychart-beta
-    title "Input: Engineering Staff"
-    x-axis ["Y1","Y2","Y3","Y4","Y5","Y6","Y7","Y8"]
-    y-axis "Headcount" 0 --> 1300
-    bar [20, 50, 80, 150, 320, 600, 850, 1200]
-```
+<img :src="'/headcount-growth.png'" style="max-height: 320px;" />
 
-**Effort is completely divorced from output.**
+**Payroll climbs every release.**
 
 ::right::
 
-```mermaid {scale: 0.6}
-xychart-beta
-    title "Output: Productivity (Features / Release)"
-    x-axis ["Y1","Y2","Y3","Y4","Y5","Y6","Y7","Y8"]
-    y-axis "%" 0 --> 100
-    line [100, 80, 55, 30, 15, 8, 5, 3]
-```
+<img :src="'/productivity-decline.png'" style="max-height: 320px;" />
+
+**Productivity falls toward zero.**
 
 ---
 layout: quote
@@ -162,7 +152,7 @@ layout: default
 
 # The Eisenhower Trap
 
-Put the two values on an urgent / important grid:
+<img :src="'/eisenhower-matrix.png'" style="max-height: 220px; margin-bottom: 0.5rem;" />
 
 <v-click>
 
