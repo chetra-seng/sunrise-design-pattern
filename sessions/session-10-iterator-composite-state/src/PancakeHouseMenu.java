@@ -1,7 +1,10 @@
 import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
-public class PancakeHouseMenu {
-    ArrayList<MenuItem> menuItems = new ArrayList<>();
+/** Stores its items in an ARRAYLIST. */
+public class PancakeHouseMenu implements Menu {
+    List<MenuItem> menuItems = new ArrayList<>();
 
     public PancakeHouseMenu() {
         addItem("K&B's Pancake Breakfast", "Pancakes with scrambled eggs and toast", true,  2.99);
@@ -10,13 +13,13 @@ public class PancakeHouseMenu {
         addItem("Waffles",                  "Waffles with your choice of blueberries or strawberries", true, 3.59);
     }
 
-    public void addItem(String name, String desc, boolean vegetarian, double price) {
+    public final void addItem(String name, String desc, boolean vegetarian, double price) {
         menuItems.add(new MenuItem(name, desc, vegetarian, price));
     }
 
-    public ArrayList<MenuItem> getMenuItems() { return menuItems; }
-
-    public Iterator createIterator() {
-        return new PancakeHouseMenuIterator(menuItems);
+    // ArrayList already knows how to make an iterator. Nothing to write.
+    @Override
+    public Iterator<MenuItem> createIterator() {
+        return menuItems.iterator();
     }
 }

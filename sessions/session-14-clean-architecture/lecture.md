@@ -27,7 +27,7 @@ A codebase organized by the Clean Architecture would have top-level folders name
 
 ## The Concentric Circles
 
-![Clean Architecture — overview](./assets/clean-arch-overview.png)
+![The Clean Architecture: Entities at the centre, then Use Cases, Interface Adapters, and Frameworks & Drivers; dependencies point inward](./assets/concentric-circles.png)
 
 From innermost to outermost:
 
@@ -57,9 +57,7 @@ When you read the `usecases` package, you know what the system *does*. When you 
 
 > *Source code dependencies must point only inward, toward higher-level policies.*
 
-Nothing in an inner circle can know anything about an outer circle. The inner circles define interfaces; the outer circles implement them.
-
-![The Clean Architecture concentric circles](./assets/concentric-circles.png)
+Nothing in an inner circle can know anything about an outer circle. The inner circles define interfaces; the outer circles implement them. In the picture above, that is the meaning of the arrows on the left: every one of them points toward the centre.
 
 Consequence: you can write unit tests for entities and use cases with no database, no web server, no Spring context. Tests are fast, reliable, and express what the business actually requires.
 
@@ -88,10 +86,15 @@ public class ProcessLoanApplication {
     LoanRepository repo;   // interface in use-case circle
     OutputPort output;     // interface in use-case circle
 
-    public void apply(LoanRequest req) {
-        Loan loan = new Loan(req.getAmount(), req.getTermMonths());
-        repo.save(loan);              // no SQL
-        output.presentApproval(loan); // no HTTP
+    public void apply(LoanRequest request) {
+        Applicant applicant = repo.findById(request.applicantId);        // no SQL
+        Loan loan = new Loan(request.amount, applicant.getCreditRate(), request.months);
+
+        if (applicant.canAfford(loan.calculateMonthlyPayment())) {
+            output.presentApproval(applicant.getName(), loan);           // no HTTP, no console
+        } else {
+            output.presentRejection(applicant.getName(), "Monthly payment exceeds 40% of income");
+        }
     }
 }
 
@@ -134,42 +137,95 @@ A **Humble Object** is an object so thin it has almost no logic — just I/O. It
 
 Example: a `Presenter` produces a `ViewModel` (a plain data structure with pre-formatted strings). The `View` just reads from the `ViewModel` and renders. The `View` is the Humble Object — untestable but trivial. The `Presenter` is fully testable because it's pure logic.
 
-![Humble Object pattern at the boundary](./assets/humble-object-boundary.png)
-
 ### Code example
 
 ```java
-// Presenter is TESTABLE — pure logic
+// Presenter is TESTABLE — pure logic, no screen
 class LoanPresenter implements OutputPort {
-    ViewModel viewModel = new ViewModel();
+    LoanViewModel viewModel = new LoanViewModel();
 
-    public void presentApproval(Loan loan) {
-        viewModel.loanId = loan.getId().toString();
-        viewModel.monthlyPayment = String.format("$%.2f", loan.calculateMonthlyPayment());
-        viewModel.approved = true;
+    public void presentApproval(String applicantName, Loan loan) {
+        viewModel.headline = "Loan APPROVED for " + applicantName;
+        viewModel.detail   = "Monthly payment: $"
+                           + String.format("%.2f", loan.calculateMonthlyPayment())
+                           + " for " + loan.getTermMonths() + " months";
     }
 }
 
-// Test — no Spring, no DB, no HTTP
+// A test needs no Spring, no DB, no HTTP — just the presenter (JUnit shown here)
 @Test
 void presents_approval_correctly() {
     LoanPresenter presenter = new LoanPresenter();
-    presenter.presentApproval(new Loan(10000, 0.05, 24));
+    presenter.presentApproval("Sokha", new Loan(10000, 0.12, 24));
 
-    assertThat(presenter.viewModel.approved).isTrue();
-    assertThat(presenter.viewModel.monthlyPayment).startsWith("$");
+    assertEquals("Loan APPROVED for Sokha", presenter.viewModel.headline);
+    assertEquals("Monthly payment: $470.73 for 24 months", presenter.viewModel.detail);
 }
 
-// The VIEW is the Humble Object — almost no logic
-class LoanView {
-    void render(ViewModel vm) {
-        titleLabel.setText(vm.loanId);        // reads, doesn't compute
-        paymentLabel.setText(vm.monthlyPayment);
+// The VIEW is the Humble Object — it copies strings to the screen and nothing else
+class ConsoleView {
+    void render(LoanViewModel vm) {
+        System.out.println(vm.headline);   // reads, doesn't compute
+        System.out.println(vm.detail);
     }
 }
 ```
 
 The pattern: push all testable logic into a thin layer next to the humble object, leaving the humble object with nothing but pass-through code.
+
+---
+
+## Partial Boundaries
+
+A full boundary is expensive. You need an interface on each side, plain data structures to carry across, and enough discipline to keep the two sides separately compilable. Sometimes you suspect you *might* need a boundary one day, but cannot justify that cost now. The book offers three cheaper versions.
+
+**1. Skip the last step.** Do all the design work for a full boundary — interfaces, data structures, everything — but keep both sides in the same component. You pay for the design but not for separate deployment. The risk: with nothing enforcing the line, dependencies quietly leak across it.
+
+**2. One-dimensional boundary (Strategy).** Put an interface on one side only. The client uses `ServiceBoundary`; `ServiceImpl` implements it.
+
+![A one-dimensional boundary: the Client depends on a ServiceBoundary interface that ServiceImpl implements. The dashed arrow is the shortcut nothing prevents](./assets/partial-boundary-strategy.png)
+
+You have seen this shape since session 6. Its weak point is the dashed arrow: nothing stops a tired developer from calling `ServiceImpl` directly.
+
+**3. Facade.** Even simpler: no interface at all. A `Facade` class lists the services as methods and passes each call on to classes the client is not supposed to touch.
+
+![A Facade as a boundary: the Client calls the Facade, which forwards to Service1 to Service4](./assets/partial-boundary-facade.png)
+
+The catch is that the client still depends, through the facade, on every service class behind it. A change to one of them can force the client to recompile.
+
+Which one to pick? The honest answer from the book: you guess, you watch, and you upgrade to a full boundary when the pain of not having one shows up. Building every boundary in full "just in case" is its own mistake — over-engineering costs real time too.
+
+> **Pause.** In the `src/` project for this session, the use case talks to the database through `LoanRepository`. Which of the three partial boundaries is that closest to? What would make it a *full* boundary?
+
+---
+
+## Services: Great and Small
+
+"We split it into microservices, so the architecture is clean." Not necessarily. A service is a way of **deploying** code. A boundary is about which code is allowed to **know** about which other code. You can have either without the other.
+
+The book takes apart two common beliefs:
+
+- **"Services are decoupled."** They are decoupled at the level of variables, but they still share data. Add one field to a record that passes between five services and all five change, in step.
+- **"Services can be developed and deployed independently."** Only as far as the first belief holds. If they share data or behavior, their teams have to coordinate anyway.
+
+The example is the taxi aggregator from session 4, built as a handful of services. Then marketing announces a new feature: delivering *kittens*. Finding a driver, choosing one, dispatching, billing — every service has to change, because the new feature cuts across all of them.
+
+The fix is not "more services". It is the same thing you have practised for fourteen sessions: inside each service, put the part that varies behind an abstraction and let the new feature plug in as a new class (the OCP), with dependencies pointing at the stable policy (the DIP). The boundaries that matter are drawn **inside and across** services, following the Dependency Rule. A service is just one possible box to draw them on.
+
+---
+
+## The Test Boundary
+
+Tests are part of the system, and they obey the Dependency Rule like everything else. Picture them as the **outermost circle**: tests depend on the code; nothing in the code depends on the tests. They are also the most independently deployable component there is — you never ship them to production.
+
+That position creates a trap, the **fragile tests problem**. If tests are tightly coupled to the system, a small change breaks hundreds of them. The classic case is checking a business rule by driving the screen: move one button and a test about interest calculation fails. Developers then become afraid to change the code, which is the opposite of what tests are for.
+
+Two habits keep tests on the right side of the boundary:
+
+- **Do not test through volatile things.** Test business rules by calling the use case, not the GUI. That is exactly why the Presenter above was separated from the View.
+- **Give tests their own way in.** The book calls it a *testing API*: a set of entry points that lets a test reach the business rules directly, skipping the slow and awkward parts — the database, security checks, the network. In our loan project, `ProcessLoanApplication` with an in-memory repository and a fake `OutputPort` *is* that way in.
+
+> **Pause.** You want to test "a loan is rejected when the payment is more than 40% of income". Which classes from the `src/` project does your test create? Which ones does it not need at all?
 
 ---
 
@@ -181,16 +237,17 @@ The pattern: push all testable logic into a thin layer next to the humble object
 // Main() is a plugin — the lowest-level policy
 public class Main {
     public static void main(String[] args) {
-        // Wire up the dependency graph
-        LoanRepository repo = new SqlLoanRepository(dataSource);
-        OutputPort output = new LoanPresenter();
+        // Wire up the dependency graph: the only place concrete classes are named
+        InMemoryLoanRepository repo = new InMemoryLoanRepository();   // or a SQL one
+        LoanPresenter presenter     = new LoanPresenter();
+        ConsoleView view            = new ConsoleView();
 
         // Inner circles know nothing about this wiring
-        ProcessLoanApplication useCase = new ProcessLoanApplication(repo, output);
-        LoanController controller = new LoanController(useCase);
+        ProcessLoanApplication useCase = new ProcessLoanApplication(repo, presenter);
+        LoanController controller      = new LoanController(useCase, presenter, view);
 
-        // Hand off to framework
-        SpringApplication.run(controller);
+        // Hand off. In a web app this is where the framework would take over.
+        controller.submit("A-100", "10000", "24");
     }
 }
 ```
@@ -215,17 +272,18 @@ The same reasoning applies to the web. An HTTP controller is just one way to cal
 
 ## Mini-project #2 due
 
-Mini-project #2 is due this session: your small app using at least 4 design patterns (assigned in session 13). Bring your code and a brief write-up naming which class plays which role in each pattern.
+Mini-project #2 is due this session: your small app using at least 4 design patterns (assigned in session 11). Bring your code and a brief write-up naming which class plays which role in each pattern.
 
 ---
 
 ## Capstone project — assigned
 
-**Capstone:** Refactor a provided medium-sized legacy app toward Clean Architecture, applying SOLID principles and at least 5 design patterns. The app will be provided as a single large class file with mixed concerns. Your goal is to:
+**Capstone:** Refactor a provided medium-sized legacy app toward Clean Architecture, applying SOLID principles and at least 5 design patterns. The app is in the repository at `capstone/legacy-app/TrainingCenter.java`: a single large class with mixed concerns that works and prints a known output. `capstone/README.md` has the full brief. Your goal is to:
 1. Identify and name the violations (which SOLID principles are broken, which patterns are missing).
 2. Refactor toward Clean Architecture — separate entities, use cases, adapters.
 3. Apply at least 5 patterns (Strategy, Observer, Factory, Decorator, etc.) where they genuinely improve the design.
-4. Document the before-and-after with a component diagram.
+4. Keep the behavior: your version must print exactly what `capstone/legacy-app/expected-output.txt` contains.
+5. Document the before-and-after with a component diagram.
 
 **Due:** Session 15 (final session). Presentations: 5–10 minutes each.
 
@@ -263,11 +321,67 @@ Draw the dependency diagram of any 3-layer system you know (e.g., Controller →
 
 ---
 
-## Exercise
+## Exercise — Finish a Clean Architecture project (~35 min)
+
+Open the `src/` folder. For the first time in this course the code is split into **packages**, one per circle:
+
+| Folder | Circle | Contents |
+|---|---|---|
+| `entities/` | Entities | `Loan`, `Applicant` |
+| `usecases/` | Use Cases | `ProcessLoanApplication`, plus the interfaces it owns: `LoanRepository`, `OutputPort`, and the plain-data `LoanRequest` |
+| `adapters/` | Interface Adapters | `LoanController`, `LoanPresenter`, `LoanViewModel`, `ConsoleView`, `InMemoryLoanRepository` |
+| `main/` | Frameworks & Drivers | `Main` — wires everything |
+
+### Step 1 — read the imports (~5 min)
+
+Before writing anything, open every file and look only at its `import` lines. Fill in this table:
+
+| Package | Imports from |
+|---|---|
+| `entities` | ? |
+| `usecases` | ? |
+| `adapters` | ? |
+| `main` | ? |
+
+Every arrow should point inward. `entities` should import nothing at all.
+
+### Step 2 — the use case (~10 min)
+
+Implement `ProcessLoanApplication.apply(...)` following the `// TODO:` steps. You may only use the types already imported at the top of that file.
+
+### Step 3 — the presenter (~10 min)
+
+Implement the two methods of `LoanPresenter`. All formatting belongs here, not in `ConsoleView`.
+
+### Step 4 — run it
+
+From inside `src/`:
+
+```
+javac -d out entities/*.java usecases/*.java adapters/*.java main/*.java
+java -cp out main.Main
+```
+
+Expected output:
+
+```
+Loan APPROVED for Sokha
+Monthly payment: $470.73 for 24 months
+
+Loan REJECTED for Dara
+Reason: Monthly payment exceeds 40% of income
+
+```
+
+### Step 5 — prove the boundary works (~10 min)
+
+Write a second repository, `adapters/FileLoanRepository.java`, that returns one hard-coded applicant of your own (pretend it read a file). Change **one line** in `Main` to use it. Then answer: how many files in `entities/` and `usecases/` did you open? It should be zero.
+
+A finished version of Steps 2–4 is in `solution/`.
 
 **Reading:** CA chapters 22–32.
 
-**Conceptual exercise:**
+**On paper, if you have time:**
 1. Draw the dependency diagram of a 3-layer system you know (e.g., Spring REST API → Service → Repository). Which direction do the dependencies point? Which direction *should* they point in Clean Architecture?
 2. Identify one "humble object" in that system.
-3. Write (on paper) the interface a use case would call if it needs to send an email — without importing any email library. Where would the interface live? Where would the implementation live?
+3. Write the interface a use case would call if it needs to send an email — without importing any email library. Where would the interface live? Where would the implementation live?

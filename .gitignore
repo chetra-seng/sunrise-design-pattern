@@ -6,3 +6,6 @@ dist
 .remote-assets
 components.d.ts
 *.class
+
+out/
+_review_tmp/

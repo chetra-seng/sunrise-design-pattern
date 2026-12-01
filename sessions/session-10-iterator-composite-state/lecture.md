@@ -1,10 +1,11 @@
-# Session 12 — Iterator, Composite & State
+# Session 10 — Iterator, Composite & State
 
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 
 **Before you start**
 - Sessions 1–3 (SRP, OCP) are prerequisites — all three patterns here connect to SRP.
 - Session 6 (Strategy) is helpful before the State section, because State and Strategy have the same class structure but different intent.
+- The **midterm code review** takes the last 40 minutes of this session.
 
 **By the end you'll be able to:**
 - Implement an Iterator to traverse a collection without exposing its internals.
@@ -29,7 +30,7 @@ for (int i = 0; i < dinerItems.length; i++) {
 }
 
 // PancakeHouseMenu uses an ArrayList
-ArrayList<MenuItem> breakfastItems = pancakeHouseMenu.getMenuItems();
+List<MenuItem> breakfastItems = pancakeHouseMenu.getMenuItems();
 for (int i = 0; i < breakfastItems.size(); i++) {
     System.out.println(breakfastItems.get(i).getName());
 }
@@ -43,36 +44,59 @@ The `Waitress` must know about both internal representations. Every new menu typ
 
 ### Encapsulating iteration with an Iterator
 
-Both menus implement a common `Iterator` interface:
+What varies is *how each menu is walked through*. So we encapsulate that. Java already has the interface we need, `java.util.Iterator<T>`:
 
 ```java
-public interface Iterator {
+public interface Iterator<T> {     // from java.util — you do not write this
     boolean hasNext();
-    Object  next();
+    T next();
 }
 ```
 
-`DinerMenuIterator` wraps the Array:
+Both menus agree to hand out one of these:
 
 ```java
-public class DinerMenuIterator implements Iterator {
+public interface Menu {
+    Iterator<MenuItem> createIterator();
+}
+```
+
+`PancakeHouseMenu` has nothing to write, because `ArrayList` can already produce an iterator:
+
+```java
+public Iterator<MenuItem> createIterator() {
+    return menuItems.iterator();
+}
+```
+
+An array cannot, so `DinerMenu` supplies its own small class:
+
+```java
+public class DinerMenuIterator implements Iterator<MenuItem> {
     MenuItem[] items;
     int position = 0;
 
     public DinerMenuIterator(MenuItem[] items) { this.items = items; }
 
-    public boolean hasNext() { return position < items.length && items[position] != null; }
-    public Object  next()    { return items[position++]; }
+    public boolean hasNext() {
+        return position < items.length && items[position] != null;
+    }
+
+    public MenuItem next() {
+        MenuItem item = items[position];
+        position = position + 1;
+        return item;
+    }
 }
 ```
 
-Now `Waitress` is the same for both menus:
+Now the `Waitress` needs exactly one loop, for every menu there is or ever will be. Because the iterator is typed (`Iterator<MenuItem>`), there is no cast:
 
 ```java
-void printMenu(Iterator iterator) {
+void printMenu(Iterator<MenuItem> iterator) {
     while (iterator.hasNext()) {
-        MenuItem item = (MenuItem) iterator.next();
-        System.out.println(item.getName() + " -- " + item.getDescription() + " " + item.getPrice());
+        MenuItem item = iterator.next();
+        System.out.println(item.getName() + ", " + item.getPrice() + " -- " + item.getDescription());
     }
 }
 ```
@@ -87,7 +111,7 @@ void printMenu(Iterator iterator) {
 
 Key benefit: iteration responsibility moves from the aggregate to the iterator. The aggregate stays focused on managing its collection; the iterator handles the traversal. This is **SRP** in action.
 
-In modern Java, use `java.util.Iterator<T>` — `ArrayList`, `LinkedList`, and any class implementing `Iterable<T>` provide iterators automatically.
+In the class diagram, `Menu` is the *Aggregate*, `PancakeHouseMenu` and `DinerMenu` are *ConcreteAggregates*, and `DinerMenuIterator` is a *ConcreteIterator*. Every Java collection (`ArrayList`, `LinkedList`, `HashSet`...) already plays this game: each one has an `iterator()` method, which is also what makes the `for (MenuItem item : items)` loop work.
 
 ---
 
@@ -120,6 +144,25 @@ public abstract class MenuComponent {
 
 `MenuItem` (leaf) and `Menu` (composite) both extend `MenuComponent`. `Menu` holds a list of `MenuComponent` children — which can be either `MenuItem` leaves or nested `Menu` composites.
 
+The whole trick is in `Menu.print()`. It prints its own heading, then asks each child to print itself — without checking what the child is:
+
+```java
+public class Menu extends MenuComponent {
+    List<MenuComponent> menuComponents = new ArrayList<>();
+    // ...
+    public void print() {
+        System.out.println("\n" + getName() + ", " + getDescription());
+        System.out.println("---------------------");
+
+        for (MenuComponent menuComponent : menuComponents) {
+            menuComponent.print();   // a MenuItem prints one line; a Menu does this same loop again
+        }
+    }
+}
+```
+
+If the child is a `MenuItem`, it prints itself. If the child is another `Menu`, that menu runs the same loop over *its* children. The recursion walks the whole tree, however deep, and the `Waitress` only ever calls `allMenus.print()`.
+
 ---
 
 ### The Composite Pattern defined
@@ -143,7 +186,11 @@ Trade-off: Composite gives up some type safety (the `add()`/`remove()` methods o
 
 ### The gumball machine
 
-A gumball machine has four states: `NoCoin`, `HasCoin`, `GumballSold`, `Empty`. Behavior changes with state. Initial approach: one `GumballMachine` class with `if/else` for each state in each method:
+The gumball company sends us this diagram of how the machine should work:
+
+![Gumball machine state diagram: No Quarter, Has Quarter, Gumball Sold and Out of Gumballs, with the actions that move between them](./assets/state-machine-gumball.png)
+
+Four states — *No Quarter*, *Has Quarter*, *Gumball Sold*, *Out of Gumballs* — and four actions: insert quarter, eject quarter, turn crank, dispense. What an action does depends on the state the machine is in. The first approach: one `GumballMachine` class with an `if/else` over the states inside every action method:
 
 ```java
 // if state == HAS_QUARTER
@@ -152,10 +199,8 @@ if (state == HAS_QUARTER) {
     state = SOLD;
     dispense();
 }
-// 20+ more branches for the other states...
+// ...and the same four-way branch again in insertQuarter(), ejectQuarter() and dispense()
 ```
-
-![Gumball machine state machine](./assets/state-machine-gumball.png)
 
 The problem: adding a new state (like a 10% winner state) means reopening `GumballMachine` and touching all the `if/else` blocks. Violates OCP.
 
@@ -167,8 +212,8 @@ The problem: adding a new state (like a 10% winner state) means reopening `Gumba
 
 ```java
 public interface State {
-    void insertCoin();
-    void ejectCoin();
+    void insertQuarter();
+    void ejectQuarter();
     void turnCrank();
     void dispense();
 }
@@ -178,15 +223,15 @@ Each state becomes its own class. `GumballMachine` holds a reference to the curr
 
 ```java
 public class GumballMachine {
-    State noCoinState;
-    State hasCoinState;
+    State soldOutState;
+    State noQuarterState;
+    State hasQuarterState;
     State soldState;
-    State emptyState;
 
     State state;   // current state
 
-    public void insertCoin() { state.insertCoin(); }
-    public void ejectCoin()  { state.ejectCoin();  }
+    public void insertQuarter() { state.insertQuarter(); }
+    public void ejectQuarter()  { state.ejectQuarter();  }
     public void turnCrank()  { state.turnCrank();  state.dispense(); }
 
     void setState(State state) { this.state = state; }
@@ -194,7 +239,27 @@ public class GumballMachine {
 }
 ```
 
-Adding a `WinnerState` now means writing one new class — no existing class changes (OCP!).
+Each state class answers all four actions for *its* situation, and decides which state comes next:
+
+```java
+public class NoQuarterState implements State {
+    GumballMachine gumballMachine;
+
+    public NoQuarterState(GumballMachine gumballMachine) {
+        this.gumballMachine = gumballMachine;
+    }
+
+    public void insertQuarter() {
+        System.out.println("You inserted a quarter");
+        gumballMachine.setState(gumballMachine.getHasQuarterState());   // the transition
+    }
+    public void ejectQuarter() { System.out.println("You haven't inserted a quarter"); }
+    public void turnCrank()    { System.out.println("You turned, but there's no quarter"); }
+    public void dispense()     { System.out.println("You need to pay first"); }
+}
+```
+
+Adding a `WinnerState` (one customer in ten gets two gumballs) now means writing one new class and changing the one state that leads into it. The `if/else` blocks are gone, so there is nothing else to reopen.
 
 ---
 
@@ -208,7 +273,7 @@ Adding a `WinnerState` now means writing one new class — no existing class cha
 |---|---|
 | **Context** | `GumballMachine` — holds reference to current state |
 | **State** (interface) | `State` — defines all actions |
-| **ConcreteState** | `NoCoinState`, `HasCoinState`, `SoldState`, `EmptyState` |
+| **ConcreteState** | `NoQuarterState`, `HasQuarterState`, `SoldState`, `SoldOutState` |
 
 **State vs. Strategy:** the class diagrams look identical. The difference is intent: Strategy encapsulates interchangeable *algorithms* chosen by the client; State encapsulates *behavior that changes with internal conditions*, transitions are usually driven by the states themselves.
 
@@ -216,16 +281,94 @@ Adding a `WinnerState` now means writing one new class — no existing class cha
 
 ## Exercise
 
-**Iterator:**
-- `MenuItem.java`, `DinerMenu.java`, `PancakeHouseMenu.java` are provided.
-- `DinerMenuIterator.java` is stubbed. Implement `hasNext()` and `next()`.
-- In `MenuTestDrive`, use the iterators to print all menu items from both menus with a single `printMenu()` method.
+There are two code folders this session. Compile and run each from inside its own folder with `javac -d out *.java && java -cp out <TestDrive>`.
 
-**State:**
-- `State.java` interface is provided with four methods.
-- `NoCoinState.java` is fully implemented as a reference.
-- `HasCoinState.java` and `SoldState.java` are stubbed with `// TODO:`. Fill in the state transitions.
-- Run `GumballMachineTestDrive` and confirm the machine's behavior changes correctly.
+### 1. Iterator (`src/`, ~10 min)
+
+- `MenuItem`, `Menu`, `DinerMenu` and `PancakeHouseMenu` are provided.
+- `DinerMenuIterator.java` is stubbed. Implement `hasNext()` and `next()`.
+- Run `MenuTestDrive`. Before your change the LUNCH section is empty. After it:
+
+```
+--- BREAKFAST ---
+K&B's Pancake Breakfast      $2.99  (v)
+Regular Pancake Breakfast    $2.99  
+Blueberry Pancakes           $3.49  (v)
+Waffles                      $3.59  (v)
+
+--- LUNCH ---
+Vegetarian BLT               $2.99  (v)
+BLT                          $2.99  
+Soup of the Day              $3.29  
+Hotdog                       $3.05  
+```
+
+### 2. State (`src/`, ~20 min)
+
+- `State.java`, `GumballMachine.java`, `NoQuarterState.java` and `SoldOutState.java` are complete. Read `NoQuarterState` first.
+- `HasQuarterState.java` and `SoldState.java` are stubbed with `// TODO:`. Fill in the messages and the transitions. Keep the state diagram next to you.
+- Run `GumballMachineTestDrive`. The machine starts with two gumballs. Expected output:
+
+```
+
+----- Gumball Machine -----
+Gumballs: 2
+State: NoQuarterState
+
+You inserted a quarter
+You turned...
+A gumball comes rolling out the slot...
+
+----- Gumball Machine -----
+Gumballs: 1
+State: NoQuarterState
+
+You inserted a quarter
+Quarter returned
+You turned, but there's no quarter
+You need to pay first
+
+----- Gumball Machine -----
+Gumballs: 1
+State: NoQuarterState
+
+You inserted a quarter
+You turned...
+A gumball comes rolling out the slot...
+Oops, out of gumballs!
+You can't insert a quarter, the machine is sold out
+
+----- Gumball Machine -----
+Gumballs: 0
+State: SoldOutState
+
+```
+
+### 3. Composite (`src-composite/`, ~10 min)
+
+This lives in its own folder because its `MenuItem` is a different class from the Iterator one (here it extends `MenuComponent`).
+
+- `MenuComponent`, `MenuItem`, `Waitress` and `MenuTestDrive` are complete.
+- `Menu.print()` has one `// TODO:`: loop over the children and call `print()` on each.
+- Run `MenuTestDrive`. Before your change only the "ALL MENUS" heading prints. After it, the pancake menu, the diner menu **and the dessert menu nested inside the diner menu** all print.
+
+Finished versions are in `solution/` and `solution-composite/`.
+
+---
+
+## Midterm code review (in class, ~40 min)
+
+No new material. You review a small codebase you have not seen — the `midterm-review/` folder of this session — the way you would review a colleague's pull request. It compiles and runs; do not fix it, review it.
+
+**In pairs, 25 minutes.** Read the code and write down:
+
+1. **Two SOLID violations.** For each: the file and line, which principle, and the *symptom* it will cause (rigidity, fragility or immobility from session 1).
+2. **Two pattern opportunities.** For each: the place in the code, the pattern you would apply, and what gets easier afterwards. Use the patterns from sessions 6–10: Strategy, Observer, Decorator, the factories, Singleton, Command, Adapter, Facade, Template Method, Iterator, Composite, State.
+3. **One place you would leave alone**, even though a pattern *could* fit, and why.
+
+**Whole class, 15 minutes.** Each pair presents its strongest finding. The rule for the room: disagree with the reasoning, not the person.
+
+You are graded on the quality of the reasoning, not on how many issues you list. "This `switch` on order type appears in three methods, so adding a type means three edits — State or Strategy would make it one new class" is a full-marks answer. "This could use a factory" is not.
 
 ---
 

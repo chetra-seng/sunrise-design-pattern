@@ -205,6 +205,24 @@ Notice the two principles doing the work:
 1. **Encapsulate what varies** — the flying behavior is sealed off in its own classes, away from the parts of `Duck` that don't change.
 2. **Program to an interface, not an implementation** — `Duck` talks to `FlyBehavior`, never to a concrete behavior. It doesn't know or care which one it's holding.
 
+### Code along
+
+The `src/` folder holds this exact design as a skeleton. Fill in every `// TODO:`, then run it from inside `src/`:
+
+```
+javac -d out *.java && java -cp out DuckSimulator
+```
+
+Expected output (the rubber duck and the grounded mallard print nothing when asked to fly):
+
+```
+I'm a mallard
+Flap flap
+I'm a rubber duck
+```
+
+A finished version is in `solution/`.
+
 That shape — *varying behavior factored into interchangeable objects you can swap at runtime* — is one you'll meet again and again. It has a name. We'll get to it later in the course; for now, what matters is that you've **built** it and felt why it beats the alternatives.
 
 ---
@@ -213,22 +231,22 @@ That shape — *varying behavior factored into interchangeable objects you can s
 
 **You are not refactoring today.** The entire job is to *read* code and separate what's stable from what's about to bite you. That diagnostic eye is the prerequisite for everything coming in the next module.
 
-Here's a small order-processing function (pseudocode):
+Here's a small order-processing method:
 
-```javascript
-function processOrder(order) {
+```java
+public void processOrder(Order order) {
     // 1. Calculate price
-    let total = order.price * order.quantity;
+    double total = order.getPrice() * order.getQuantity();
 
     // 2. APPLY TAX (currently hardcoded for New York)
     total = total * 1.08;
 
     // 3. PROCESS PAYMENT (hardcoded to Stripe)
-    let gateway = new StripeAPI("key_123");
+    StripeAPI gateway = new StripeAPI("key_123");
     gateway.charge(total);
 
     // 4. LOGGING
-    console.log("Order processed for " + total);
+    System.out.println("Order processed for " + total);
 }
 ```
 

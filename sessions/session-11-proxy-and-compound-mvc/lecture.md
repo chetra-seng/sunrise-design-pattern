@@ -3,8 +3,8 @@
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 
 **Before you start**
-- Sessions 6 (Strategy), 7 (Observer), 8 (Decorator), and 10 (Iterator/Composite) are all prerequisites — MVC weaves all of them together.
-- Session 9 (Factory) helps because the MVC controller and factory both hide creation logic.
+- Sessions 6 (Strategy and Observer), 7 (Decorator and the factories), and 10 (Iterator/Composite) are all prerequisites — MVC weaves them together.
+- **Mini-project #2 is assigned today** (due session 14).
 - You should be comfortable with Java interfaces and the idea of one object delegating work to another.
 
 **By the end you'll be able to:**
@@ -183,7 +183,7 @@ MVC is not invented from scratch — it is Observer, Strategy, and Composite ass
 
 ![MVC = Observer + Strategy + Composite](./assets/mvc-patterns-inside.png)
 
-**Observer** — the Model is the Subject; Views are Observers. When model state changes, every registered View gets notified automatically. You learned this in session 7: the model calls `notifyObservers()`, each View's `update()` method fires. The model has no idea which Views are attached.
+**Observer** — the Model is the Subject; Views are Observers. When model state changes, every registered View gets notified automatically. You learned this in session 6: the model calls `notifyObservers()`, each View's `update()` method fires. The model has no idea which Views are attached.
 
 **Strategy** — the Controller is a strategy for the View. The View is programmed to a `ControllerInterface`, not to a concrete controller. You can swap in a different Controller without changing a single line of View code. This is the Strategy pattern from session 6, used at the seam between View and Model.
 
@@ -216,29 +216,93 @@ Real-world MVC frameworks layer in more patterns on top of the core three:
 
 | Pattern | Where in MVC |
 |---|---|
-| **Factory** (session 9) | Often creates controllers in a web MVC framework |
-| **Adapter** (this course) | Adapts model data to a format the view can display |
-| **Decorator** (session 8) | Wraps views with extra behavior: scroll pane, border |
+| **Factory** (session 7) | Often creates controllers in a web MVC framework |
+| **Adapter** (session 9) | Adapts model data to a format the view can display |
+| **Decorator** (session 7) | Wraps views with extra behavior: scroll pane, border |
 | **Template Method** | Framework provides the request-handling life cycle; subclasses fill in steps |
 
 The compound pattern concept is flexible: MVC is a starting point, not a ceiling.
 
 ---
 
+## Part 3 — The patterns we are not covering in depth
+
+The Gang of Four catalog has 23 patterns. You now know 14 of them well. Here are the other nine, with the one question that should make you go and read about each. You do not need to memorize how they work — you need to recognize the moment.
+
+| Pattern | Reach for it when... | You have already seen something close |
+|---|---|---|
+| **Bridge** | both an abstraction *and* its implementation need to vary independently (remote controls × TV brands) | Strategy, applied to a whole hierarchy |
+| **Builder** | constructing an object takes many steps or many optional parts (a holiday planner, an HTTP request) | Factory — but step by step |
+| **Chain of Responsibility** | several objects might handle a request and you do not want the sender to know which (email sorting, servlet filters) | a linked list of Commands |
+| **Flyweight** | you have a huge number of nearly identical objects and memory is the problem (trees in a landscape, characters in a document) | — |
+| **Interpreter** | you need to evaluate sentences of a small language of your own (a rule engine, a query filter) | Composite, with an `interpret()` operation |
+| **Mediator** | many objects all talk to each other and the wiring has become a web (devices in a smart home, widgets in a form) | Facade, but two-way |
+| **Memento** | you need to save and restore an object's state without exposing its insides (undo, save game) | Command's `undo()`, from the state side |
+| **Prototype** | creating a new instance is expensive or complicated, so you copy an existing one | Factory — by cloning |
+| **Visitor** | you need to add operations to a Composite structure without changing its classes (nutrition info across a menu tree) | Composite + Iterator |
+
+> **Pause.** Pick one row. Without looking anything up, guess which SOLID principle it leans on most. Then read its two pages in the HFDP appendix and see if you were right.
+
+---
+
 ## Exercise
 
-### Step 1 — Trace the flow (pairs, ~10 min)
+Open the `src/` skeleton files. There are two small programs. Compile from inside `src/` with `javac -d out *.java`.
 
-On paper, draw a sequence diagram showing what happens when a user clicks "Play" in the music player MVC. Include every arrow between View, Controller, and Model. Label each arrow with the pattern it uses:
+### Step 1 — Virtual proxy (~15 min)
 
-- Arrow from View to Controller → Strategy (delegation)
-- Arrow from Controller to Model → direct call (update)
-- Arrow from Model back to View → Observer (notification)
-- Arrow from View back to Model → getter call (Observer update step)
+`Image` is the Subject, `RealImage` the RealSubject, `ImageProxy` the Proxy. A `RealImage` is slow to create because it loads its file in the constructor.
 
-Be precise: which object initiates each call, and which object receives it?
+- Implement `ImageProxy.display()`: create the `RealImage` the first time only, then forward the call.
+- Run `java -cp out ProxyTestDrive`. Expected output:
 
-### Step 2 — Identify the proxy type (solo, ~5 min)
+```
+Album opened. Covers in the list:
+ - cover-1.png
+ - cover-2.png
+ - cover-3.png
+
+User clicks the second cover:
+   (loading cover-2.png from disk... slow)
+Displaying cover-2.png
+
+User clicks the second cover again:
+Displaying cover-2.png
+```
+
+Three covers are in the album, but only one was ever loaded, and it was loaded once. `ProxyTestDrive` never mentions `RealImage` — it cannot tell a proxy from the real thing.
+
+> **Pause.** Change `ProxyTestDrive` to build the list from `new RealImage(...)` instead. What changes in the output? What did the proxy save?
+
+### Step 2 — A tiny MVC (~20 min)
+
+Five classes: `PlayerModel`, `PlayerView`, `PlayerController`, plus the two interfaces that connect them (`PlayerObserver`, `ControllerInterface`).
+
+- In `PlayerModel`, implement `notifyObservers()` (Observer).
+- In `PlayerController`, make each click call the matching model method (the controller is the view's Strategy).
+- Run `java -cp out MvcTestDrive`. Expected output:
+
+```
+[user clicks PLAY]
+  View shows: PLAYING - Track A
+[user clicks NEXT]
+  View shows: PLAYING - Track B
+[user clicks STOP]
+  View shows: STOPPED - Track B
+```
+
+### Step 3 — Trace the flow (pairs, ~10 min)
+
+Using the code you just finished, follow one click of PLAY and write down each call in order: which object calls which method on which object. Label each step with the pattern at work:
+
+- View → Controller: **Strategy** (the view delegates the decision)
+- Controller → Model: a plain method call that changes state
+- Model → View: **Observer** (the model notifies; it does not know what a view is)
+- View → Model: getters (the view *pulls* what it needs to redraw)
+
+Then answer: which classes would you change to add a second view that shows only the track name? Which would you *not* change?
+
+### Step 4 — Identify the proxy type (solo, ~5 min)
 
 For each scenario below, name the proxy type (Remote, Virtual, or Protection):
 
@@ -246,13 +310,13 @@ For each scenario below, name the proxy type (Remote, Virtual, or Protection):
 2. A PDF viewer shows the first page immediately but generates the rest on demand, only when you scroll to them.
 3. A file system API allows reading files freely but blocks any write if the current user doesn't own the file.
 
-### Step 3 — Mini-project #2 assigned
+A finished version of the code is in `solution/`.
 
-Build a small app — a text editor, a drawing tool, or a stock ticker — that intentionally uses at least **four** patterns. The patterns must be documented: which class plays which role in each pattern. Due: end of session 15 (Capstone). See syllabus for grading detail.
+---
 
-### Step 4 — Code exercise
+## Mini-project #2 (assigned now, due session 14)
 
-No new skeleton files for this session. Instead, open the `session-07-observer-pattern/src/` weather station code from earlier, and add a second `WeatherView` Observer that formats output differently from the first. This exercises the Observer part of MVC with code you already know. Ask yourself: which piece of that code is the "Model," which is the "View," and where would the "Controller" go if you added a UI?
+Build a small app — a text editor, a drawing tool, or a stock ticker — that intentionally uses at least **four** patterns. Hand in the code plus one page that names, for each pattern, which class plays which role and what would have been harder without it. See the syllabus for grading detail.
 
 ---
 

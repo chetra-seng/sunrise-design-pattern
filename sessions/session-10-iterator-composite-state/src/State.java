@@ -1,7 +1,7 @@
-/** All gumball machine states implement this interface. */
+/** Every gumball machine state answers the same four actions. */
 public interface State {
-    void insertCoin();
-    void ejectCoin();
+    void insertQuarter();
+    void ejectQuarter();
     void turnCrank();
     void dispense();
 }

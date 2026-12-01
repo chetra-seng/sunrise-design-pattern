@@ -1,16 +1,18 @@
-# Session 8 — The Decorator Pattern
+# Session 7 — Decorator & the Factory Family
 
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 
 **Before you start**
-- Sessions 1–3 and 6–7 are prerequisites. The ideas here build on encapsulation, composition, programming to interfaces, and the OCP introduced in session 3.
-- The SOLID principle introduced in this session — **Open-Closed** — connects directly back to the `processOrder` exercise from session 1.
+- Sessions 1–6 are prerequisites. The ideas here build on encapsulation, composition, programming to interfaces, the OCP from session 3 and the DIP from session 5.
+- The **Open-Closed Principle** from session 3 becomes concrete here, and connects back to the `processOrder` exercise from session 1.
 
 **By the end you'll be able to:**
 - Name and apply the Open-Closed Principle.
 - Recognize the Decorator Pattern and explain the wrapping mechanism.
 - Build a working Decorator hierarchy and compose objects at runtime.
 - Explain why Decorator extends through composition, not subclassing.
+- Tell Simple Factory, Factory Method and Abstract Factory apart, and pick the right one.
+- Say when a factory is *not* worth it.
 
 ---
 
@@ -18,18 +20,9 @@
 
 Starbuzz Coffee is expanding fast. They have a menu of base beverages — Espresso, HouseBlend, DarkRoast, Decaf — and a growing list of condiments: milk, soy, mocha, whip. A customer can combine any condiment (or several) with any base beverage, and the cashier needs the correct cost.
 
-The inheritance approach looks fine at first:
+The inheritance approach looks fine at first: one subclass per drink, each with its own `cost()`. Then the condiments arrive — `HouseBlendWithSteamedMilkAndMocha`, `DarkRoastWithWhipAndSoy`, `DecafWithSoy`... one subclass for every combination:
 
-```
-Beverage
-├── Espresso
-├── HouseBlend
-├── EspressoWithMocha
-├── EspressoWithMochaAndWhip
-├── HouseBlendWithMilk
-├── HouseBlendWithMilkAndSoy
-├── ... (dozens more)
-```
+![Class explosion: dozens of Beverage subclasses, one per combination of drink and condiments](./assets/class-explosion.png)
 
 By the time you support four base beverages and five condiments, you have combinatorial explosion. Dozens of classes before you add a second shot of anything.
 
@@ -206,18 +199,22 @@ Open the `src/` skeleton files. `Espresso` and `HouseBlend` are provided. `Condi
 
 ### Step 1 — complete the skeleton (~15 min)
 
-Fill in `CondimentDecorator`, `Mocha`, and `Whip` so that `StarbuzzCoffee.main` prints:
+Fill in `CondimentDecorator`, `Mocha`, and `Whip`, then run it from inside `src/` with `javac -d out *.java && java -cp out StarbuzzCoffee`. It should print (0.89 + 0.20 + 0.20 + 0.10 = 1.39):
 
 ```
 Espresso $1.99
-House Blend Coffee, Mocha, Mocha, Whip $1.49
+House Blend Coffee, Mocha, Mocha, Whip $1.39
 ```
 
 ### Step 2 — add Soy (~10 min)
 
 Create `Soy.java` that adds "Soy" to the description and $0.15 to the cost. Test it by adding a soy dark roast (you'll need `DarkRoast.java` too — cost: $0.99) to `StarbuzzCoffee.main`.
 
-You should not modify any existing file to do this. New behavior, zero modifications.
+The only existing file you touch is `StarbuzzCoffee.java`, to place the order. No beverage and no decorator changes: new behavior, zero modifications to working classes. The new line should print:
+
+```
+Dark Roast Coffee, Soy $1.14
+```
 
 ---
 
@@ -373,15 +370,52 @@ public class NYPizzaIngredientFactory implements PizzaIngredientFactory {
 | Mechanism | subclassing | composition |
 | Use when | subclasses decide one type | multiple related objects must stay consistent |
 
+### When *not* to use a factory
+
+A factory is an extra class, an extra hop when reading the code, and one more name to learn. It earns that cost only when creation actually **varies** or actually **hurts**. Skip it when:
+
+- **There is one concrete class and no sign of a second.** `new ArrayList<>()` or `new Order()` is fine. An interface with a single implementation and a factory to build it is ceremony, not design.
+- **The class is stable.** The DIP from session 5 warns against depending on *volatile* concretions. `String`, `LocalDate` and your own simple value objects are not volatile.
+- **The caller is already the composition root.** `main` is where concrete classes are supposed to be named.
+- **Construction is trivial.** If "creating" is one `new` with no decisions around it, there is nothing to encapsulate.
+
+Reach for one when the same `if/else` over types appears in a second place, when a test needs to substitute what gets created, or when a family of objects must stay consistent. The book's own advice applies: use these as guidelines, not rules — if you tried to follow "never write `new`" literally, you could not write a single Java program.
+
+> **Pause.** In the Starbuzz exercise you wrote `new Mocha(new HouseBlend())` directly in `main`. Should that have gone through a factory? Give one reason for and one against.
+
 ---
 
 ## Exercise — Franchise pizza stores
 
 Open the `src/` skeleton files. `Pizza`, `NYStyleCheesePizza`, `ChicagoStyleCheesePizza`, and `PizzaStore` are provided.
 
-**Step 1 (~15 min):** In `NYPizzaStore.java` and `ChicagoPizzaStore.java`, implement `createPizza()` to return the correct regional pizza for type `"cheese"`. Run `PizzaTestDrive` and verify the output matches the lecture examples.
+**Step 1 (~15 min):** In `NYPizzaStore.java` and `ChicagoPizzaStore.java`, implement `createPizza()` to return the correct regional pizza for type `"cheese"`. Run `PizzaTestDrive` (`javac -d out *.java && java -cp out PizzaTestDrive`). Expected output:
 
-**Step 2 — challenge (~10 min):** Add `NYStyleVeggiePizza` and make `NYPizzaStore` return it for type `"veggie"`. Count how many existing classes you change. It should be **zero**.
+```
+Preparing NY Style Sauce and Cheese Pizza
+Tossing dough...
+Adding sauce...
+Adding toppings: 
+   Grated Reggiano Cheese
+Bake for 25 minutes at 350
+Cutting the pizza into diagonal slices
+Place pizza in official PizzaStore box
+Ethan ordered a NY Style Sauce and Cheese Pizza
+
+Preparing Chicago Style Deep Dish Cheese Pizza
+Tossing dough...
+Adding sauce...
+Adding toppings: 
+   Shredded Mozzarella Cheese
+Bake for 25 minutes at 350
+Cutting the pizza into square slices
+Place pizza in official PizzaStore box
+Joel ordered a Chicago Style Deep Dish Cheese Pizza
+```
+
+**Step 2 — challenge (~10 min):** Add `NYStyleVeggiePizza` and make `NYPizzaStore` return it for type `"veggie"`. Count the existing classes you change. It should be **one** — `NYPizzaStore`, the class whose whole job is that decision. `PizzaStore`, `Pizza` and the Chicago classes stay untouched.
+
+A finished version of both exercises is in `solution/`.
 
 ---
 

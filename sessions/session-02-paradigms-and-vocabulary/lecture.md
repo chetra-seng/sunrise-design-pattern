@@ -23,15 +23,11 @@ Robert Martin's observation: the three paradigms discovered between 1958 and 196
 | **Object-oriented** | Unrestricted function pointers | Safe polymorphism via interfaces/vtables |
 | **Functional** | Unrestricted assignment (mutable state) | Values that do not vary; immutability |
 
-![Programming paradigm overview: three disciplines that remove capabilities](./assets/paradigm-overview.png)
-
 The memorable one-liners (Martin):
 
 > "Structured programming imposes discipline on **direct** transfer of control."
 
 > "Object-oriented programming imposes discipline on **indirect** transfer of control."
-
-![Object-oriented programming: polymorphism via safe function pointers](./assets/oo-programming-polymorphism.png)
 
 The discipline OO imposes — safe polymorphism through interfaces — is what gives us Dependency Inversion. Instead of calling a concrete function directly (function pointer), you call a method on an interface, and the runtime dispatches to the right implementation. The compiler enforces it; no unsafe casts needed. This is the foundation of every pattern in the course.
 
@@ -70,11 +66,19 @@ Shows *messages between objects at runtime* — the actual method calls in time 
 
 > In a sequence diagram, vertical lines (called lifelines) represent objects. Horizontal arrows between them show method calls, labeled with the method name. Time flows downward. We read it like a script: each arrow is one line of code executing.
 
+The books do not draw formal sequence diagrams, but *Head First Design Patterns* has a picture that does the same job. It shows three objects and five numbered messages between them. Follow the numbers, 1 to 5:
+
+![Three objects (View, Controller, Model) and the numbered messages between them: the user did something, change your state, change your display, I've changed, I need your state information](./assets/mvc-relationships.png)
+
+Do not worry yet about what a View, a Controller or a Model *is* — that is session 11. For now, read it only as a sequence: **who** sends a message, **to whom**, and **in what order**. A formal UML sequence diagram carries exactly this information; it just lines the objects up across the top and lets time run down the page.
+
+> **Pause.** Cover the picture and say the five messages aloud, in order. Which object never starts a conversation with the Controller?
+
 ### Dependency diagram (component level)
 
 Shows components (boxes) and which direction source files import from each other. Arrows point from the importer to the imported. This is not the flow of control — it is the *compile-time* dependency.
 
-![Dependencies following flow of control vs inverted via interface](./assets/dependencies-vs-flow-of-control.png)
+![Source-code dependencies (red) follow the flow of control (green dashed)](./assets/dependencies-vs-flow-of-control.png)
 
 In this diagram the dependency arrows *follow* the flow of control. That is the default — and it is fragile.
 
@@ -87,13 +91,11 @@ This is the most important vocabulary distinction in the course.
 - **Flow of control**: which object calls which at runtime.
 - **Source-code dependency**: which file must `import` (mention the name of) which file at compile time.
 
-These can point in *opposite directions* if you put an interface in between:
+In the diagram above they point the same way. They can point in *opposite directions* if you put an interface in between:
 
-![Dependencies following flow of control](./assets/dependencies-vs-flow-of-control.png)
+![Dependency inversion: HL1 calls F() through interface I, and ML1 implements I](./assets/dependency-inversion.png)
 
-![Dependency inversion via interface](./assets/dependency-inversion.png)
-
-In the second diagram, the high-level module (HL1) calls function `F()` on interface `I`. The low-level module `ML1` *implements* `I`. At runtime, control flows from HL1 → ML1. But at compile time, HL1 imports only `I`, and ML1 imports `I` — the source-code dependency of ML1 points *toward* the interface, opposite to the direction control flows.
+In this diagram, the high-level module (HL1) calls function `F()` on interface `I`. The low-level module `ML1` *implements* `I`. At runtime, control flows from HL1 → ML1. But at compile time, HL1 imports only `I`, and ML1 imports `I` — the source-code dependency of ML1 points *toward* the interface, opposite to the direction control flows.
 
 This is **dependency inversion**. The same mechanism you saw in session 1: `Duck` depends on `FlyBehavior` (the interface), not on `FlyWithWings` (the concrete class). Control flows to `FlyWithWings` at runtime, but the dependency arrow points to `FlyBehavior`.
 
@@ -153,11 +155,11 @@ You are not expected to memorize this table. Its purpose is orientation: when yo
 
 Open the `src/` skeleton files. The starting program is a three-layer reporter:
 
-```
-ReportController → ReportService → ConsoleReportWriter
-```
+`Main` → `ReportService` → `ConsoleReportWriter`
 
-`ReportController` calls `ReportService.generate()`, which builds a report string and delegates to `ConsoleReportWriter.write()` to print it. All source-code dependencies follow the flow of control: Controller imports Service imports Writer.
+`Main` calls `ReportService.generate()`, which builds a report string and delegates to `ConsoleReportWriter.write()` to print it. All source-code dependencies follow the flow of control: `Main` names `ReportService`, and `ReportService` names `ConsoleReportWriter`.
+
+> **Heads-up:** this project does **not compile** when you first open it. `Main` already passes a `ReportWriter` to `ReportService`, but `ReportService` still asks for a `ConsoleReportWriter`. That compile error is the exercise — Step 2 fixes it.
 
 ### Step 1 — sketch the dependency diagram (~5 min)
 
@@ -165,9 +167,9 @@ On paper (or in a text file), draw a class diagram showing the three classes and
 
 ### Step 2 — introduce the abstraction (~15 min)
 
-Fill in the `// TODO:` comments in `ReportWriter.java` and `ReportService.java` so that `ReportService` depends on the **interface** `ReportWriter`, not on `ConsoleReportWriter` directly.
+The `ReportWriter` interface is already declared for you — read it. Then follow the `// TODO:` comments in `ReportService.java` so that `ReportService` depends on the **interface** `ReportWriter`, not on `ConsoleReportWriter` directly.
 
-The expected output from `Main` is unchanged:
+Run it from the session's `src/` folder with `javac -d out *.java && java -cp out Main`. Expected output:
 ```
 === Monthly Report ===
 Revenue: $12,400

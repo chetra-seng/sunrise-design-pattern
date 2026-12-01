@@ -1,10 +1,10 @@
-# Session 11 — Adapter, Facade & Template Method
+# Session 9 — Adapter, Facade & Template Method
 
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 
 **Before you start**
 - Sessions 1–5 (SOLID) are prerequisites — especially OCP and DIP.
-- Session 9 (Factory) helps with the Facade section (subsystem hiding).
+- Session 7 (Factory) helps with the Facade section (subsystem hiding).
 
 **By the end you'll be able to:**
 - Implement the Adapter Pattern to bridge incompatible interfaces.
@@ -143,6 +143,7 @@ public class HomeTheaterFacade {
     }
 
     public void endMovie() {
+        System.out.println("Shutting movie theater down...");
         popper.off();  lights.on();
         screen.up();   projector.off();
         amp.off();     player.stop();  player.off();
@@ -304,17 +305,54 @@ The high-level component (`CaffeineBeverage`) calls the low-level components (`T
 
 ## Exercise
 
-Open the `src/` skeleton files.
+Open the `src/` skeleton files. There are four small programs in the folder; each has its own test drive. Compile once from inside `src/` with `javac -d out *.java`, then run each with `java -cp out <TestDrive>`.
 
-**Adapter exercise:**
+### 1. Adapter — Turkey as a Duck (~10 min)
+
 - `Duck.java`, `Turkey.java`, and `WildTurkey.java` are provided.
 - `TurkeyAdapter.java` has `// TODO:` comments. Implement `quack()` and `fly()`.
-- Run `DuckTestDrive` and confirm the adapter makes the turkey behave like a duck.
+- Run `DuckTestDrive`. The adapter should gobble once and fly five short hops.
 
-**Template Method exercise:**
+### 2. Adapter — wrap a third-party API (~20 min)
+
+This is the adapter you will write most often in real work. `ThirdPartySmsClient` stands in for a vendor library: you cannot change it, and its method (`submitTextMessage(countryCode, localNumber, text)`) does not look like anything in your application. Your application wants to talk to `Notifier`, an interface **you** own.
+
+- Implement `SmsNotifierAdapter.notifyUser(...)` following the `// TODO:` steps: split the phone number, cut long messages to 160 characters, call the vendor, check the status.
+- Run `NotifierTestDrive`. Expected output (the second line is cut at 160 `x` characters):
+
+```
+[vendor SMS] +855 12345678 : Design Patterns class starts at 6pm. Bring your laptop.
+[vendor SMS] +855 98765432 : xxxxxxxx...
+```
+
+> **Pause.** Next year the school switches SMS vendors. Which files change? Which files do not even need to be recompiled?
+
+### 3. Facade — home theater (~10 min)
+
+- The six subsystem classes are finished. `HomeTheaterFacade.java` has two methods with `// TODO:` lists.
+- Run `HomeTheaterTestDrive`. `watchMovie` should print twelve subsystem lines after "Get ready to watch a movie...", and `endMovie` seven after "Shutting movie theater down...".
+
+### 4. Template Method — Coffee and Tea (~10 min)
+
 - `CaffeineBeverage.java` has the template method and abstract steps. Read it.
 - `Tea.java` and `Coffee.java` are stubbed. Fill in `brew()` and `addCondiments()`.
-- Run `BeverageTestDrive` and confirm output shows the correct steps for each beverage.
+- Run `BeverageTestDrive`. Expected output:
+
+```
+Making tea...
+Boiling water
+Steeping the tea
+Pouring into cup
+Adding lemon
+
+Making coffee...
+Boiling water
+Dripping coffee through filter
+Pouring into cup
+Adding sugar and milk
+```
+
+A finished version of all four is in `solution/`.
 
 ---
 

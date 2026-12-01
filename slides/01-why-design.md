@@ -453,20 +453,20 @@ layout: default
 
 <div style="zoom: 0.9">
 
-```javascript
-function processOrder(order) {
+```java
+public void processOrder(Order order) {
     // 1. Calculate price
-    let total = order.price * order.quantity;
+    double total = order.getPrice() * order.getQuantity();
 
     // 2. APPLY TAX (currently hardcoded for New York)
     total = total * 1.08;
 
     // 3. PROCESS PAYMENT (hardcoded to Stripe)
-    let gateway = new StripeAPI("key_123");
+    StripeAPI gateway = new StripeAPI("key_123");
     gateway.charge(total);
 
     // 4. LOGGING
-    console.log("Order processed for " + total);
+    System.out.println("Order processed for " + total);
 }
 ```
 

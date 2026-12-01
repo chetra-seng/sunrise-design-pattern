@@ -1,8 +1,7 @@
-// TODO: Declare the Shape interface.
-//   It should have one method:
-//     int area()
-//   Both Rectangle and Square will implement this interface directly —
-//   neither will extend the other.
+// Shape — the abstraction both Rectangle and Square will implement.
+//
+// TODO (Part A, step 1): declare one method:
+//     int area();
 public interface Shape {
     // TODO: declare area() : int
 }

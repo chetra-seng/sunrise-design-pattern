@@ -1,4 +1,4 @@
-# Session 6 — The Strategy Pattern
+# Session 6 — Strategy & Observer
 
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 
@@ -11,10 +11,14 @@
 - Extend the SimUDuck design to a second varying behavior (quacking).
 - Explain why a shared vocabulary of pattern names is valuable beyond the code itself.
 - Distinguish a design pattern from a library or framework.
+- Build a Subject that notifies any number of Observers without knowing their concrete types.
+- Explain the difference between *pushing* data to observers and letting them *pull* it.
 
 ---
 
-## The shape you already built
+## Part 1 — The Strategy Pattern
+
+### The shape you already built
 
 At the end of session 1 you refactored SimUDuck so that flying behavior lives in its own family of interchangeable classes and a `Duck` simply holds whichever one it needs. You got there by asking *"what varies?"* and then encapsulating the answer.
 
@@ -268,8 +272,8 @@ public class CurrentConditionsDisplay implements Observer, DisplayElement {
     }
 
     public void display() {
-        System.out.println("Current conditions: " + temperature
-            + "F degrees and " + humidity + "% humidity");
+        System.out.printf("Current conditions: %.1f C and %.1f%% humidity%n",
+                temperature, humidity);
     }
 }
 ```
@@ -298,6 +302,100 @@ Observer achieves **loose coupling**: the Subject and Observers are connected on
 
 ---
 
+### Push vs. pull
+
+Look again at `update(float temp, float humidity, float pressure)`. The Subject **pushes** all three values to every observer, whether the observer wants them or not. `CurrentConditionsDisplay` ignores pressure. And the day the station adds wind speed, the `update` signature changes — and so does every observer.
+
+The alternative is to let observers **pull** what they need. The Subject only says "something changed"; each observer then asks for the values it cares about through getters:
+
+```java
+interface Observer {
+    void update();                     // no data pushed
+}
+
+public class WeatherData implements Subject {
+    // ...
+    public void notifyObservers() {
+        for (Observer o : observers) {
+            o.update();
+        }
+    }
+    public float getTemperature() { return temperature; }
+    public float getHumidity()    { return humidity; }
+    public float getPressure()    { return pressure; }
+}
+
+public class CurrentConditionsDisplay implements Observer, DisplayElement {
+    private float temperature, humidity;
+    private WeatherData weatherData;   // needs the getters, so it holds the concrete type
+
+    public void update() {
+        this.temperature = weatherData.getTemperature();   // pull only what we use
+        this.humidity    = weatherData.getHumidity();
+        display();
+    }
+    // ...
+}
+```
+
+| | Push | Pull |
+|---|---|---|
+| Who decides what data travels | the Subject | each Observer |
+| Adding a new measurement | changes `update()` and every observer | adds one getter; existing observers untouched |
+| Cost | observers receive data they ignore | observers must know the Subject's getters |
+
+*Head First Design Patterns* ends on the pull version for exactly that second row. The exercise below uses push because it is shorter to write; the last step asks you to convert it.
+
+> **Pause.** With pull, `CurrentConditionsDisplay` holds a `WeatherData`, not a `Subject`. Is that tighter coupling than before? What did you gain in exchange?
+
+---
+
+## Exercise — Build the weather notification system
+
+Open the `src/` skeleton files. The duck classes are there too (run `MiniDuckSimulator` to check your Part 1 work); this exercise uses the weather classes.
+
+### Step 1 — complete the skeleton (~20 min)
+
+Fill in the `// TODO:` comments in `WeatherData.java` and `CurrentConditionsDisplay.java`, then run it from inside `src/`:
+
+```
+javac -d out *.java && java -cp out WeatherStation
+```
+
+Expected output:
+
+```
+Current conditions: 28.5 C and 65.0% humidity
+Current conditions: 27.2 C and 70.4% humidity
+Current conditions: 26.0 C and 75.0% humidity
+```
+
+### Step 2 — add a second observer (~15 min)
+
+Create `StatisticsDisplay.java`. It implements `Observer` and `DisplayElement`, and keeps the average, highest and lowest temperature it has seen.
+
+In `WeatherStation.main`, follow the `// TODO:` comment: create a `StatisticsDisplay`, push `(25.0f, 80.0f, 1010.0f)` and `(24.0f, 82.0f, 1009.5f)`, remove the display with `removeObserver`, then push `(23.5f, 85.0f, 1009.0f)`. The program should now print five more lines after the first three:
+
+```
+Current conditions: 25.0 C and 80.0% humidity
+Avg/Max/Min temperature = 25.0/25.0/25.0
+Current conditions: 24.0 C and 82.0% humidity
+Avg/Max/Min temperature = 24.5/25.0/24.0
+Current conditions: 23.5 C and 85.0% humidity
+```
+
+The last measurement prints only the current-conditions line, because the statistics display has left.
+
+Count the lines you changed in `WeatherData` to add the new display. It should be **zero**.
+
+### Step 3 — challenge: convert to pull (~15 min)
+
+Change `Observer.update()` to take no arguments, add the three getters to `WeatherData`, and make both displays pull what they need. The output must not change.
+
+A finished version of Steps 1 and 2 is in `solution/`.
+
+---
+
 ## Recap
 
 - **The Strategy Pattern** encapsulates a family of algorithms behind an interface and lets a context hold and swap them at runtime.
@@ -307,6 +405,7 @@ Observer achieves **loose coupling**: the Subject and Observers are connected on
 - **The Observer Pattern** defines a one-to-many dependency so that when one object changes state, all dependents are notified automatically.
 - Subject and Observer are loosely coupled: the Subject knows only that its observers implement `Observer`, nothing else.
 - Observers can be added and removed at runtime without changing the Subject code.
+- **Push** sends the data inside `update(...)`; **pull** sends only the signal and lets each observer fetch what it needs.
 
 ## Glossary
 
@@ -321,8 +420,8 @@ Observer achieves **loose coupling**: the Subject and Observers are connected on
 | Subject | The object that holds state and notifies observers when it changes. |
 | Observer | Any object that wants to be notified when the Subject changes. |
 | Loose coupling | Two objects interact through a minimal interface; neither depends on the other's concrete type. |
-| Push model | Subject sends data to Observers in the update() call. |
-| Pull model | Subject sends only a reference; Observers pull the data they need. |
+| Push model | The Subject sends the data to Observers as arguments of `update(...)`. |
+| Pull model | The Subject only signals a change with `update()`; each Observer calls the Subject's getters for what it needs. |
 
 ## Take it home
 

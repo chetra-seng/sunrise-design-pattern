@@ -4,7 +4,10 @@ import java.util.List;
 public class WeatherData implements Subject {
 
     // TODO: declare a List<Observer> field named observers
-    // TODO: declare float fields: temperature, humidity, pressure
+
+    private float temperature;
+    private float humidity;
+    private float pressure;
 
     public WeatherData() {
         // TODO: initialize observers to a new ArrayList

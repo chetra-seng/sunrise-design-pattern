@@ -100,8 +100,6 @@ Pause: "How many patterns are implicit in the 'AFTER' version? Name them."
 
 Patterns are a vocabulary and a toolbox. Using five patterns where one would do is overengineering. The goal is always the simplest design that works and is maintainable.
 
-![The mindset of a pattern-aware developer](./assets/pattern-mindset.png)
-
 ### You know you need a pattern when...
 
 - You see that the problem you're solving is one you've solved before — or that the pattern's intent matches your situation.
@@ -158,7 +156,7 @@ Pause: "How do you know when a pattern is solving a problem vs. when you're addi
 
 ### Pattern categories — a tour of patterns we haven't covered
 
-![All GoF patterns by category](./assets/pattern-categories.png)
+![The patterns from this course sorted into the three categories: Creational, Behavioral and Structural](./assets/pattern-categories.png)
 
 Patterns we covered in depth: **Strategy, Observer, Decorator, Factory Method, Abstract Factory, Singleton, Command, Adapter, Facade, Template Method, Iterator, Composite, State, Proxy, MVC**.
 

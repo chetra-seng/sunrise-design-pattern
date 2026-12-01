@@ -1,0 +1,573 @@
+---
+layout: section
+---
+
+# Session 6 — Strategy & Observer
+
+---
+layout: default
+---
+
+# Learning Objectives
+
+After this session you should be able to:
+
+<v-click>
+
+- **Name** the Strategy Pattern and give its formal definition
+
+</v-click>
+<v-click>
+
+- **Extend** the SimUDuck design to a second varying behavior (quacking)
+
+</v-click>
+<v-click>
+
+- **Explain** why shared pattern vocabulary matters beyond the code
+
+</v-click>
+<v-click>
+
+- **Recognize** Strategy in the wild: payment methods, sorting, formatters
+
+</v-click>
+
+---
+layout: statement
+---
+
+# "That shape has a name."
+
+---
+layout: default
+---
+
+# The Shape You Already Built
+
+<img :src="'/simuduck-design.png'" style="max-height: 400px; margin: 0 auto; display: block;" />
+
+`Duck` delegates to two strategy slots — `flyBehavior` and `quackBehavior` — both typed as interfaces.
+
+---
+layout: default
+---
+
+# The Strategy Pattern, Defined
+
+> **The Strategy Pattern** defines a family of algorithms, encapsulates each one, and makes them interchangeable. Strategy lets the algorithm vary independently from clients that use it.
+
+<v-click>
+
+| Generic term | SimUDuck equivalent |
+|---|---|
+| Context | `Duck` |
+| Strategy | `FlyBehavior` / `QuackBehavior` |
+| ConcreteStrategyA | `FlyWithWings` / `Quack` |
+| ConcreteStrategyB | `FlyNoWay` / `Squeak` |
+
+</v-click>
+
+---
+layout: default
+---
+
+# A Second Axis: Quacking
+
+```java
+interface QuackBehavior { void quack(); }
+
+class Quack implements QuackBehavior {
+    public void quack() { System.out.println("Quack"); }
+}
+class Squeak implements QuackBehavior {
+    public void quack() { System.out.println("Squeak"); }
+}
+class MuteQuack implements QuackBehavior {
+    public void quack() { /* silence */ }
+}
+```
+
+<v-click>
+
+The `Duck` base class now holds **two** strategy slots:
+
+```java
+protected FlyBehavior   flyBehavior;
+protected QuackBehavior quackBehavior;
+```
+
+</v-click>
+
+---
+layout: default
+---
+
+# Runtime Strategy Swap
+
+```java
+Duck mallard = new MallardDuck();
+mallard.performFly();            // "I'm flying with wings!"
+mallard.performQuack();          // "Quack"
+
+mallard.setQuackBehavior(new MuteQuack());
+mallard.performQuack();          // (silence)
+```
+
+<v-click>
+
+Adding a remote-controlled duck that can be silenced on command:
+
+- **Zero new classes** — compose behaviors you already have.
+- **Zero edits** to `Duck`, `MallardDuck`, or any existing class.
+
+</v-click>
+
+---
+layout: default
+---
+
+# Why a Pattern Has a Name
+
+When you say **"Strategy"**, you communicate in one word:
+
+<v-click>
+
+- A varying family of algorithms exists
+- Each is encapsulated behind an interface
+- The context delegates to whichever it holds
+- Behavior can be swapped at runtime
+- Context and strategies are independently extensible
+
+</v-click>
+
+<v-click>
+
+> You'd need a paragraph to say all that. The name collapses it.
+
+</v-click>
+
+---
+layout: two-cols
+---
+
+# What a Pattern IS
+
+- A solution template for a recurring problem
+- Language- and platform-independent
+- Captures context, problem, and solution shape
+- Reuses **experience**, not code
+
+::right::
+
+# What a Pattern IS NOT
+
+- A library you import
+- A framework you build on
+- Finished code
+- A guarantee — every application looks different
+
+---
+layout: section
+---
+
+# Exercise
+## Design Your Own Strategy
+
+---
+layout: default
+---
+
+# Text Formatter
+
+You're building a text formatter for a reporting tool. Same data, multiple output formats: plain text, HTML, Markdown.
+
+**Step 1 (~10 min) — identify the structure:**
+
+1. What is the **context**?
+2. What is the **strategy interface** (method signature)?
+3. Name at least **three concrete strategies**
+4. What does the context hold, and what does it NOT know?
+
+**Step 2 (~10 min) — sketch the relationships:**
+
+Draw a class diagram: context, strategy interface, two or three concrete strategies. Label HAS-A vs. implements arrows.
+
+---
+layout: default
+class: text-sm
+---
+
+# Recap
+
+- **Strategy Pattern**: encapsulate a family of algorithms behind an interface and let the context hold and swap them.
+
+- The three principles from session 1 are all at work: *encapsulate what varies*, *program to an interface*, *favor composition over inheritance*.
+
+- Strategy applies whenever a class has a behavior that needs to vary independently of the class itself.
+
+- Pattern names are **precision shorthand** — one word replaces a paragraph of design explanation.
+
+---
+layout: section
+---
+
+# Part 2 — The Observer Pattern
+
+---
+layout: default
+---
+
+# Learning Objectives
+
+After this session you should be able to:
+
+<v-click>
+
+- Name the Observer Pattern's two roles and give its formal definition
+
+</v-click>
+<v-click>
+
+- Explain **loose coupling** and why it makes systems easier to extend
+
+</v-click>
+<v-click>
+
+- Build an observer system from the interfaces up, and tell **push** from **pull**
+
+</v-click>
+<v-click>
+
+- Register and remove observers at runtime without touching the subject
+
+</v-click>
+
+---
+layout: default
+---
+
+# The Problem: Weather Station
+
+`WeatherData` reads temperature, humidity, and pressure. Multiple displays need to update when measurements change. More displays will be added later.
+
+```java
+public void measurementsChanged() {
+    float temp     = getTemperature();
+    float humidity = getHumidity();
+    float pressure = getPressure();
+
+    currentConditionsDisplay.update(temp, humidity, pressure);
+    statisticsDisplay.update(temp, humidity, pressure);
+    forecastDisplay.update(temp, humidity, pressure);
+    // ← add new display here? Must open this class every time.
+}
+```
+
+<v-click>
+
+**Rigid**: every new display forces a change to `WeatherData`.  
+**Fragile**: a typo in the edit can break existing displays.
+
+</v-click>
+
+---
+layout: statement
+---
+
+# "WeatherData should not know the concrete types of its displays."
+
+---
+layout: default
+---
+
+# The Observer Solution
+
+```java
+interface Subject {
+    void registerObserver(Observer o);
+    void removeObserver(Observer o);
+    void notifyObservers();
+}
+
+interface Observer {
+    void update(float temp, float humidity, float pressure);
+}
+```
+
+WeatherData implements Subject. Every display implements Observer. No display name appears in WeatherData.
+
+---
+layout: image
+image: /publishers-subscribers.png
+backgroundSize: contain
+---
+
+---
+layout: image
+image: /observer-class-diagram.png
+backgroundSize: contain
+---
+
+---
+layout: default
+---
+
+# Loose Coupling
+
+Observer achieves **loose coupling**: Subject and Observers are connected only through the `Observer` interface.
+
+- The Subject doesn't know the concrete type of any observer.
+- Observers can be added, removed, or replaced without touching the Subject.
+- The two sides can vary independently.
+
+<v-click>
+
+**Compare:** if `WeatherData` held a direct reference to `CurrentConditionsDisplay` (concrete type), you couldn't reuse or replace that display without changing `WeatherData`. That's tight coupling.
+
+</v-click>
+
+---
+layout: default
+---
+
+# The Observer Pattern, Defined
+
+> **The Observer Pattern** defines a one-to-many dependency between objects so that when one object changes state, all its dependents are notified and updated automatically.
+
+---
+layout: default
+---
+
+# Four Roles
+
+| Role | Responsibility |
+|---|---|
+| `Subject` (interface) | Register, remove, notify observers |
+| `ConcreteSubject` | Holds state; calls `notifyObservers()` on change |
+| `Observer` (interface) | One method — `update()` |
+| `ConcreteObserver` | Reacts to notification; may pull more from subject |
+
+<v-click>
+
+`ConcreteSubject` only knows the `Observer` interface.  
+That's loose coupling.
+
+</v-click>
+
+---
+layout: two-cols
+---
+
+# Tightly Coupled
+
+```java
+currentConditionsDisplay.update(...)
+statisticsDisplay.update(...)
+forecastDisplay.update(...)
+```
+
+`WeatherData` knows:
+- the concrete class names
+- the number of displays
+- the order they're called
+
+Change any of these → open `WeatherData`.
+
+::right::
+
+# Loosely Coupled
+
+```java
+for (Observer o : observers) {
+    o.update(temp, humidity, pressure);
+}
+```
+
+`WeatherData` knows:
+- there is an `Observer` interface
+
+That's it.
+
+---
+layout: default
+---
+
+# The Interfaces
+
+```java
+public interface Subject {
+    void registerObserver(Observer o);
+    void removeObserver(Observer o);
+    void notifyObservers();
+}
+
+public interface Observer {
+    void update(float temperature, float humidity, float pressure);
+}
+
+public interface DisplayElement {
+    void display();
+}
+```
+
+Three interfaces. Three concerns. Each one small enough to fit on a card.
+
+---
+layout: default
+---
+
+# WeatherData — ConcreteSubject
+
+```java
+public class WeatherData implements Subject {
+    private List<Observer> observers = new ArrayList<>();
+    private float temperature, humidity, pressure;
+
+    public void registerObserver(Observer o) { observers.add(o); }
+    public void removeObserver(Observer o)   { observers.remove(o); }
+
+    public void notifyObservers() {
+        for (Observer o : observers) {
+            o.update(temperature, humidity, pressure);
+        }
+    }
+
+    public void setMeasurements(float t, float h, float p) {
+        this.temperature = t; this.humidity = h; this.pressure = p;
+        notifyObservers();
+    }
+}
+```
+
+---
+layout: default
+---
+
+# CurrentConditionsDisplay — ConcreteObserver
+
+```java
+public class CurrentConditionsDisplay implements Observer, DisplayElement {
+    private float temperature, humidity;
+
+    public CurrentConditionsDisplay(Subject weatherData) {
+        weatherData.registerObserver(this);   // self-registers
+    }
+
+    public void update(float t, float h, float p) {
+        this.temperature = t; this.humidity = h;
+        display();
+    }
+
+    public void display() {
+        System.out.printf("Current conditions: %.1f C and %.1f%% humidity%n",
+                          temperature, humidity);
+    }
+}
+```
+
+<v-click>
+
+Adding a new display type = **one new class, zero changes** to `WeatherData`.
+
+</v-click>
+
+---
+layout: default
+---
+
+# Runtime Add / Remove
+
+```java
+WeatherData weatherData = new WeatherData();
+CurrentConditionsDisplay current = new CurrentConditionsDisplay(weatherData);
+
+weatherData.setMeasurements(28.5f, 65.0f, 1013.1f);
+// → "Current conditions: 28.5 C and 65.0% humidity"
+
+weatherData.removeObserver(current);
+weatherData.setMeasurements(25.0f, 80.0f, 1010.0f);
+// → (nothing — current is no longer subscribed)
+```
+
+---
+layout: default
+---
+
+# Push vs. Pull
+
+```java
+// PUSH: the Subject decides what travels
+void update(float temp, float humidity, float pressure);
+
+// PULL: the Subject only signals; each Observer fetches what it needs
+void update();
+...
+public void update() {
+    this.temperature = weatherData.getTemperature();
+    this.humidity    = weatherData.getHumidity();
+    display();
+}
+```
+
+*Head First Design Patterns* ends on the pull version.
+
+---
+layout: default
+---
+
+# Push vs. Pull — The Trade-off
+
+| | Push | Pull |
+|---|---|---|
+| Who decides what data travels | the Subject | each Observer |
+| Add a new measurement | change `update()` and **every** observer | add one getter |
+| Cost | observers get data they ignore | observers must know the Subject's getters |
+
+---
+layout: section
+---
+
+# Exercise
+
+## Build the Weather Notification System
+
+---
+layout: default
+---
+
+# Weather Station
+
+**Step 1 (~20 min)** — fill the TODOs in `WeatherData` and `CurrentConditionsDisplay`. Run `WeatherStation`:
+
+```
+Current conditions: 28.5 C and 65.0% humidity
+Current conditions: 27.2 C and 70.4% humidity
+Current conditions: 26.0 C and 75.0% humidity
+```
+
+**Step 2 (~15 min)** — create `StatisticsDisplay` (average, max, min temperature).
+Register it, push two more readings, remove it, push one more.
+
+```
+Avg/Max/Min temperature = 24.5/25.0/24.0
+```
+
+How many lines of `WeatherData` did you change? It should be **zero**.
+
+**Step 3 — challenge** — convert push to pull. The output must not change.
+
+---
+layout: default
+class: text-sm
+---
+
+# Recap
+
+- **Observer Pattern**: one-to-many notification. Subject notifies all registered observers when state changes.
+
+- **Loose coupling**: subject and observers can change independently. Adding a new observer type costs one new class and zero changes to the subject.
+
+- Observers can be added and removed **at runtime** — no recompile, no edits to existing classes.
+
+- The three principles from session 1 are all present: *encapsulate what varies* (update logic lives in each observer), *program to an interface* (subject talks only to `Observer`), *favor composition* (observers held in a list, not hardcoded).

@@ -18,7 +18,7 @@ public class CurrentConditionsDisplay implements Observer, DisplayElement {
     @Override
     public void display() {
         // TODO: print current conditions in the format:
-        //   "Current conditions: 28.5°C and 65.0% humidity"
+        //   "Current conditions: 28.5 C and 65.0% humidity"
         // Hint: use System.out.printf with %.1f format specifier
     }
 }

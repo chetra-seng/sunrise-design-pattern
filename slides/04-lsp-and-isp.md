@@ -47,7 +47,7 @@ layout: default
 
 # LSP — A Conforming Example
 
-<img src="../public/lsp-license-conforms.png" style="max-height: 220px; margin: 0 auto;" />
+<img src="/lsp-license-conforms.png" style="max-height: 220px; margin: 0 auto;" />
 
 `Billing` calls `calcFee()` on a `License`.  
 `PersonalLicense` and `BusinessLicense` each compute fees differently.  
@@ -60,7 +60,7 @@ layout: default
 
 # LSP — The Canonical Violation
 
-<img src="../public/lsp-square-rectangle.png" style="max-height: 200px; margin: 0 auto;" />
+<img src="/lsp-square-rectangle.png" style="max-height: 200px; margin: 0 auto;" />
 
 `Square extends Rectangle`. The caller assumes independent width/height:
 
@@ -74,10 +74,69 @@ The "fix" is `if (r instanceof Square) { … }` — which **proves non-substitut
 The types are not in an LSP relationship.
 
 ---
-layout: image
-image: ../public/lsp-services-example.png
-backgroundSize: contain
+layout: default
 ---
+
+# Pause — Discuss
+
+> Why is the `instanceof` check evidence of an LSP violation rather than a solution to it?
+
+---
+layout: default
+---
+
+# LSP Is Not Only About Inheritance
+
+A taxi aggregator dispatches drivers through each company's REST service. Every company uses one URL format:
+
+`purplecab.com/driver/Bob/pickupAddress/24 Maple St./pickupTime/153/destination/ORD`
+
+Acme's programmers shorten `destination` to `dest`. Now the caller needs:
+
+```java
+if (driver.getDispatchUri().startsWith("acme.com")) {
+    // build the URL the Acme way
+}
+```
+
+Same smell as `instanceof Square`: Acme's service is **not substitutable**.
+
+---
+layout: default
+---
+
+# LSP — The Fix in Java
+
+Stop saying "a Square is a Rectangle". Both are Shapes, and neither promises more than it can keep.
+
+```java
+public interface Shape {
+    int area();
+}
+
+public class Rectangle implements Shape {
+    protected int width, height;
+    public void setWidth(int w)  { this.width = w; }
+    public void setHeight(int h) { this.height = h; }
+    public int area() { return width * height; }
+}
+
+public class Square implements Shape {           // NOT extends Rectangle
+    private int side;
+    public void setSide(int side) { this.side = side; }
+    public int area() { return side * side; }
+}
+```
+
+`stretch(new Square(5))` no longer compiles. The compiler now catches the bug.
+
+---
+layout: default
+---
+
+# Pause — Discuss
+
+> Name an example from any domain where a "mathematical is-a" breaks a "behavioral is-a": e.g., a Circle is a Shape, but does that mean a Circle is always substitutable for every Shape in every context?
 
 ---
 layout: two-cols
@@ -85,7 +144,7 @@ layout: two-cols
 
 # ISP — The Fat Interface Problem
 
-<img src="../public/isp-fat-interface.png" style="max-height: 220px;" />
+<img src="/isp-fat-interface.png" style="max-height: 220px;" />
 
 `OPS` has `op1`, `op2`, `op3`.  
 Each user uses **only one** operation.  
@@ -96,7 +155,7 @@ In Java: `User1` imports `OPS` → depends on all three → recompiled when `op2
 
 # ISP — Segregated
 
-<img src="../public/isp-segregated.png" style="max-height: 220px;" />
+<img src="/isp-segregated.png" style="max-height: 220px;" />
 
 Separate interfaces per user.  
 `User1` imports only `U1Ops` → only recompiled when `op1` changes.
@@ -104,10 +163,50 @@ Separate interfaces per user.
 > "It is harmful to depend on modules that contain more than you need."
 
 ---
-layout: image
-image: ../public/isp-architecture-level.png
-backgroundSize: contain
+layout: default
 ---
+
+# Pause — Discuss
+
+> Does the ISP problem exist in Python or Ruby? Why or why not? (*Hint: think about when a source-code dependency actually forces recompilation.*)
+
+---
+layout: default
+---
+
+# ISP at the Architecture Level
+
+<img src="/isp-architecture-level.png" style="max-height: 150px; margin: 0 auto;" />
+
+System **S** uses Framework **F**. F is bound to Database **D**.
+
+- D has features F never uses, so S does not care about them
+- A change to those features can still force F, then S, to be redeployed
+- A failure in them can break F and S
+
+---
+layout: default
+---
+
+# ISP — The Fix in Java
+
+```java
+public interface Printer         { void print(String doc); }
+public interface DocumentScanner { void scan(String doc);  }
+public interface Fax             { void fax(String doc);   }
+
+public class SimplePrinter implements Printer {           // only what it can do
+    public void print(String doc) {
+        System.out.println("Printing: " + doc);
+    }
+}
+
+// a device that really does all three says so
+public class OfficeMachine implements Printer, DocumentScanner, Fax { /* ... */ }
+```
+
+Before, `SimplePrinter` had to throw `UnsupportedOperationException` from `scan()` and `fax()`.
+Now a caller holding a `Printer` *cannot* ask it to scan.
 
 ---
 layout: statement
@@ -131,27 +230,44 @@ layout: default
 
 # Exercise — Part A: Fix Square/Rectangle
 
-`Rectangle.java` and `Square.java` are provided. `Main.java` has an assertion that fails when `Square` is substituted for `Rectangle`.
+Run `Main` first. The project compiles and shows the bug:
 
-Fill in `Shape.java` (interface with `area()`). Refactor both classes to implement `Shape` directly — **neither extends the other**.
+```
+Rectangle area: 10 (expected 10)
+Square area: 4 (expected 10)   <-- LSP violation
+```
+
+1. Declare `int area();` in `Shape`
+2. `Rectangle implements Shape`
+3. `Square implements Shape` — one `side` field, **does not extend** `Rectangle`
+4. `stretch(new Square(5))` no longer compiles. Good. Follow the TODO in `Main`
 
 Expected:
 ```
 Rectangle area: 10
 Square area: 25
-LSP check passed.
 ```
 
-**Part B: Segregate SimplePrinter**
+---
+layout: default
+---
 
-`MultiFunctionDevice` forces `SimplePrinter` to stub `scan()` and `fax()`.
+# Exercise — Part B: Segregate SimplePrinter
 
-Fill in `Printer.java`, `Scanner.java`, `Fax.java`. Refactor `SimplePrinter` to implement only `Printer`.
+`MultiFunctionDevice` forces `SimplePrinter` to stub `scan()` and `fax()`:
 
-Expected additional output:
 ```
 Printing: Annual Report
-SimplePrinter does not support scan or fax.
+SimplePrinter cannot scan   <-- forced to implement a method it cannot honor
+```
+
+1. Declare one method each in `Printer`, `DocumentScanner`, `Fax`
+2. `SimplePrinter implements Printer` only; delete the two stubs
+3. In `Main`, hold it as a `Printer` and delete the `try` block
+
+Expected:
+```
+Printing: Annual Report
 ```
 
 ---

@@ -53,10 +53,12 @@ layout: default
 | **Functional** | Unrestricted assignment | Immutability — values do not vary |
 
 ---
-layout: image
-image: /paradigm-overview.png
-backgroundSize: contain
+layout: default
 ---
+
+# Pause — Discuss
+
+> In session 1 we moved `fly()` out of `Duck` and into a `FlyBehavior` interface. Which paradigm discipline does that most closely align with, and why?
 
 ---
 layout: statement
@@ -67,10 +69,52 @@ layout: statement
 > "Functional programming imposes discipline upon **variable assignment**."
 
 ---
-layout: image
-image: /oo-programming-polymorphism.png
-backgroundSize: contain
+layout: default
 ---
+
+# Structured Programming
+
+**Removed:** unrestricted `goto`. **Left:** sequence, selection (`if`), iteration (`while`).
+
+Why an architect cares:
+
+- A program built only from those three can be broken into **small functions**, each of which can be reasoned about on its own
+- We cannot *prove* such functions correct, but we can **test** them — and a test can prove a function wrong
+- So structured programming is what makes a system **testable in pieces**
+
+> Software is like science: we show correctness by failing to prove it incorrect, despite our best efforts.
+
+---
+layout: default
+---
+
+# Object-Oriented Programming
+
+**Removed:** unrestricted function pointers. **Left:** polymorphism through interfaces.
+
+Why an architect cares:
+
+- Encapsulation and inheritance existed before OO. **Safe, convenient polymorphism** is what OO really added
+- With polymorphism, any source-code dependency can be **turned around** by putting an interface in the way
+- That gives the architect **absolute control** over the direction of every dependency
+
+This is where the plugin architecture comes from, and the rest of this course depends on it.
+
+---
+layout: default
+---
+
+# Functional Programming
+
+**Removed:** unrestricted assignment. **Left:** variables that do not vary.
+
+Why an architect cares:
+
+- Race conditions, deadlocks and concurrent-update bugs all need a **mutable variable**
+- No mutation → none of those problems
+- Full immutability is rarely practical, so: **separate** the parts that mutate state from the parts that do not, and push as much logic as possible into the immutable side
+
+Three paradigms. Each one took something away. None gave us a new power.
 
 ---
 layout: default
@@ -104,9 +148,61 @@ layout: default
 layout: default
 ---
 
+# Two More Diagrams
+
+**Sequence diagram** — *who talks to whom, in what order*
+- Objects across the top, time runs **down** the page
+- Each arrow is a message (a method call) from one object to another
+- Use it to explain one scenario: "what happens when the user clicks Play?"
+
+**Dependency diagram** — *who knows about whom*
+- Boxes are classes or components
+- An arrow from A to B means: the source code of A **mentions** B
+- Use it to ask: "if B changes, who else must change?"
+
+A class diagram shows structure. A sequence diagram shows one run. A dependency diagram shows what a change will cost.
+
+---
+layout: image
+image: /mvc-relationships.png
+backgroundSize: contain
+---
+
+<!-- Read it only as a sequence: follow the numbers 1 to 5. Who sends, to whom, in what order. What View/Controller/Model are comes in session 11. -->
+
+---
+layout: default
+---
+
+# Reading a Sequence
+
+Follow the numbers on the previous picture, 1 to 5:
+
+1. The user did something → the **View** tells the **Controller**
+2. The Controller tells the **Model**: change your state
+3. The Controller may tell the View: change your display
+4. The Model tells the View: I've changed
+5. The View asks the Model for the state it needs
+
+That is all a sequence diagram says: **who** sends a message, **to whom**, **in what order**.
+
+> Which object never starts a conversation with the Controller?
+
+---
+layout: default
+---
+
+# Pause — Discuss
+
+> Look at the SimUDuck class diagram above. Count the arrows: how many are "implements" triangles, how many are "uses" dashed arrows, and how many are "HAS-A" associations? What does each arrow tell you about compile-time dependency?
+
+---
+layout: default
+---
+
 # Dependencies vs. Flow of Control
 
-<img src="../public/dependencies-vs-flow-of-control.png" style="max-height: 200px; margin: 0 auto;" />
+<img src="/dependencies-vs-flow-of-control.png" style="max-height: 200px; margin: 0 auto;" />
 
 When A calls B, the flow of control goes A → B.  
 The source-code dependency goes the same way: A must `import` B.
@@ -117,13 +213,21 @@ layout: default
 
 # Dependency Inversion
 
-<img src="../public/dependency-inversion.png" style="max-height: 230px; margin: 0 auto;" />
+<img src="/dependency-inversion.png" style="max-height: 230px; margin: 0 auto;" />
 
 Insert an interface. Now:
 - **Flow of control**: HL1 → ML1 (unchanged at runtime)
 - **Source-code dependency**: ML1 → `I` ← HL1 (inverted against control flow)
 
 HL1 never names ML1. A new implementation can be plugged in without changing HL1.
+
+---
+layout: default
+---
+
+# Pause — Discuss
+
+> Draw the dependency diagram and the flow-of-control arrow for session 1's SimUDuck design. Are the two arrows parallel or anti-parallel?
 
 ---
 layout: two-cols
@@ -154,6 +258,33 @@ layout: two-cols
 Bold = covered in this course
 
 ---
+layout: default
+---
+
+# Dependency Inversion in Java
+
+```java
+public interface ReportWriter {          // the abstraction
+    void write(String report);
+}
+
+public class ReportService {             // high level: names only the interface
+    private ReportWriter writer;
+    public ReportService(ReportWriter writer) { this.writer = writer; }
+
+    public void generate() {
+        writer.write("=== Monthly Report ===");
+    }
+}
+
+public class ConsoleReportWriter implements ReportWriter {   // low level
+    public void write(String report) { System.out.println(report); }
+}
+```
+
+`ReportService` still *calls* the console writer at runtime, but it no longer *names* it.
+
+---
 layout: section
 ---
 
@@ -172,7 +303,9 @@ All source-code dependencies follow the flow of control.
 
 **Step 1** (~5 min): sketch the dependency diagram on paper. Mark flow of control.
 
-**Step 2** (~15 min): fill in `ReportWriter.java` (interface) and update `ReportService.java` to depend on the interface, not on `ConsoleReportWriter`.
+**Step 2** (~15 min): `ReportWriter.java` is already declared — read it. Follow the TODOs in `ReportService.java` so it depends on the interface, not on `ConsoleReportWriter`.
+
+The project does **not compile** until Step 2 is done. That error is the exercise.
 
 Expected output (unchanged):
 ```

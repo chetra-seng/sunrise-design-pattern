@@ -93,29 +93,23 @@ The payoff: your business rules never import your database or your UI. The datab
 
 Here is a small order-processing service. Each SOLID principle appears explicitly.
 
-```
-OrderProcessor (business rule)
-    │ depends on ▼
-    ├── OrderRepository  (interface — ISP: only the operations the processor needs)
-    │        ▲ implements
-    │   MySqlOrderRepo   (concrete — not imported by OrderProcessor)
-    │
-    └── Mailer           (interface — ISP: only sendConfirmation())
-             ▲ implements
-        SmtpMailer       (concrete — not imported by OrderProcessor)
+| Class | Kind | What it knows about |
+|---|---|---|
+| `OrderProcessor` | business rule | only the two interfaces below |
+| `OrderRepository` | interface | nothing — it is the abstraction |
+| `Mailer` | interface | nothing — it is the abstraction |
+| `MySqlOrderRepo` | concrete, implements `OrderRepository` | the database |
+| `SmtpMailer` | concrete, implements `Mailer` | the mail server |
+| `AppFactory` | interface (Abstract Factory) | `OrderProcessor` |
+| `AppFactoryImpl` | concrete, implements `AppFactory` | every concrete class — the only place that says `new MySqlOrderRepo()` |
+| `Main` | composition root | `AppFactoryImpl`, and nothing else concrete |
 
-AppFactory (interface — Abstract Factory)
-    ▲ implements
-AppFactoryImpl (concrete — lives in main)
-
-Main
-    └── instantiates AppFactoryImpl, wires everything together
-```
+Compare this with the Abstract Factory figure above: `OrderProcessor` plays *Application*, `Mailer` and `OrderRepository` play *Service*, `SmtpMailer` and `MySqlOrderRepo` play *Concrete Impl*, and `AppFactory` / `AppFactoryImpl` play *Service Factory* / *Service Factory Impl*. Everything concrete sits below the curved line.
 
 - **SRP**: `OrderProcessor` answers to one actor (the business owner). `MySqlOrderRepo` answers to the DBA team. `SmtpMailer` answers to the infrastructure team. Each has one reason to change.
 - **OCP**: adding a new `Mailer` (say, `SendGridMailer`) requires only a new class that implements `Mailer`. `OrderProcessor` never changes.
 - **LSP**: `MySqlOrderRepo` and any future `PostgresOrderRepo` are fully substitutable implementations of `OrderRepository`. `OrderProcessor` doesn't care which one it gets.
-- **ISP**: `OrderRepository` declares only what `OrderProcessor` needs (`findById`, `save`). It does not expose administrative DB operations.
+- **ISP**: `OrderRepository` declares only what `OrderProcessor` needs — a single method, `findById`. It does not expose administrative DB operations.
 - **DIP**: `OrderProcessor` imports only interfaces (`OrderRepository`, `Mailer`). `MySqlOrderRepo` and `SmtpMailer` live on the other side of the architectural boundary, instantiated by `AppFactoryImpl` in `main`.
 
 ---
@@ -137,22 +131,31 @@ The five principles reinforce each other. When you violate one, you often violat
 Here is a small Cambodian banking example that shows all five principles at once:
 
 ```java
-// SRP: one reason to change — just the loan calculation rule
+// ISP: the calculator needs one thing from a loan type, so the interface has one method
+public interface LoanType {
+    double annualRate();
+}
+
+// OCP: a new loan type is a new class. LoanCalculator never changes.
+// LSP: either one can stand in wherever a LoanType is expected.
+public class PersonalLoan implements LoanType {
+    public double annualRate() { return 0.12; }
+}
+public class MortgageLoan implements LoanType {
+    public double annualRate() { return 0.045; }
+}
+
+// SRP: one reason to change — the loan calculation rule
+// DIP: depends on LoanType (abstraction), never on PersonalLoan (concrete)
 public class LoanCalculator {
-    public double monthlyPayment(double principal, double rate, int months) {
-        double r = rate / 12;
+    public double monthlyPayment(double principal, LoanType type, int months) {
+        double r = type.annualRate() / 12;
         return principal * r / (1 - Math.pow(1 + r, -months));
     }
 }
 
-// OCP: new loan type → new class, LoanCalculator unchanged
-public interface LoanType { double annualRate(); }
-public class PersonalLoan implements LoanType { public double annualRate() { return 0.12; } }
-public class MortgageLoan  implements LoanType { public double annualRate() { return 0.045; } }
-
-// LSP: PersonalLoan and MortgageLoan both safely substitute LoanType
-// ISP: LoanCalculator only sees the annualRate() method it needs
-// DIP: LoanCalculator depends on LoanType (abstraction), not PersonalLoan (concrete)
+// Usage: a $10,000 personal loan over 24 months → about $470.73 a month
+double payment = new LoanCalculator().monthlyPayment(10_000, new PersonalLoan(), 24);
 ```
 
 ---
@@ -161,7 +164,9 @@ public class MortgageLoan  implements LoanType { public double annualRate() { re
 
 Open the `src/` skeleton files.
 
-`MySqlOrderRepo.java` and `SmtpMailer.java` are provided and fully implemented (simple stubs for this exercise). `OrderProcessor.java` currently imports them directly.
+`MySqlOrderRepo.java` and `SmtpMailer.java` are provided and fully implemented (simple stubs for this exercise). `OrderProcessor.java` is an empty shell, and the three interfaces have no methods yet.
+
+> **Heads-up:** this project does **not compile** until you finish Step 3, because `Main` already calls `factory.createOrderProcessor()`. Work through the steps in order; the compile errors disappear one by one.
 
 ### Step 1 — introduce the abstractions (~15 min)
 
@@ -181,6 +186,8 @@ Fill in `// TODO:` in `OrderProcessor.java` so that it:
 Fill in `// TODO:` in `AppFactory.java` (the interface, declare `createOrderProcessor()`) and `AppFactoryImpl.java` (the implementation, instantiate the concrete classes and return an `OrderProcessor`).
 
 `Main.java` already exists and calls `AppFactory factory = new AppFactoryImpl()`. You should not need to change it.
+
+Run it from inside `src/` with `javac -d out *.java && java -cp out Main`. A finished version is in `solution/`.
 
 Expected output:
 ```

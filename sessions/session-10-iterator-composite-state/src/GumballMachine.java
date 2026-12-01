@@ -1,36 +1,47 @@
+/**
+ * The Context. It holds one object per state and a reference to the current one.
+ * Every action is simply passed on to the current state. There is no if/else here.
+ */
 public class GumballMachine {
-    State noCoinState;
-    State hasCoinState;
+    State soldOutState;
+    State noQuarterState;
+    State hasQuarterState;
     State soldState;
-    State emptyState;
+
     State state;
     int count = 0;
 
-    public GumballMachine(int gumballCount) {
-        noCoinState  = new NoCoinState(this);
-        hasCoinState = new HasCoinState(this);
-        soldState    = new SoldState(this);
-        emptyState   = new EmptyState(this);
+    public GumballMachine(int numberGumballs) {
+        soldOutState    = new SoldOutState(this);
+        noQuarterState  = new NoQuarterState(this);
+        hasQuarterState = new HasQuarterState(this);
+        soldState       = new SoldState(this);
 
-        count = gumballCount;
-        state = (count > 0) ? noCoinState : emptyState;
+        this.count = numberGumballs;
+        state = (numberGumballs > 0) ? noQuarterState : soldOutState;
     }
 
-    public void insertCoin() { state.insertCoin(); }
-    public void ejectCoin()  { state.ejectCoin();  }
-    public void turnCrank()  { state.turnCrank();  state.dispense(); }
+    public void insertQuarter() { state.insertQuarter(); }
+    public void ejectQuarter()  { state.ejectQuarter();  }
+
+    public void turnCrank() {
+        state.turnCrank();
+        state.dispense();   // dispense is an internal action, not something the customer does
+    }
 
     void releaseBall() {
         System.out.println("A gumball comes rolling out the slot...");
-        if (count != 0) count--;
+        if (count > 0) {
+            count = count - 1;
+        }
     }
 
-    void setState(State state)    { this.state = state; }
-    State getNoCoinState()        { return noCoinState; }
-    State getHasCoinState()       { return hasCoinState; }
-    State getSoldState()          { return soldState; }
-    State getEmptyState()         { return emptyState; }
-    int   getCount()              { return count; }
+    void setState(State state)   { this.state = state; }
+    State getSoldOutState()      { return soldOutState; }
+    State getNoQuarterState()    { return noQuarterState; }
+    State getHasQuarterState()   { return hasQuarterState; }
+    State getSoldState()         { return soldState; }
+    int   getCount()             { return count; }
 
     @Override
     public String toString() {

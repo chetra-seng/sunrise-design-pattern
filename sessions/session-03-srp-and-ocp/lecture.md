@@ -30,9 +30,7 @@ Cohesion points here too: *cohesion is the force that binds together the code re
 
 ### Symptom 1 — Accidental duplication
 
-![The Employee class](./assets/srp-employee-class.png)
-
-![SRP: who are the actors that drive change?](./assets/srp-actors.png)
+![The Employee class and the three actors it answers to: CFO, COO and CTO](./assets/srp-employee-class.png)
 
 Consider an `Employee` class with three methods:
 - `calculatePay()` — specified by the accounting team (answers to the **CFO**)
@@ -49,7 +47,7 @@ Now the CFO's team asks for a tweak to overtime calculation. A developer modifie
 
 The root cause: code that *different actors depend on* lives in the same place.
 
-The tell is whose signature is on the change request. If the CFO asks you to change `calculatePay()` and the CTO asks you to change `reportHours()`, those are two different actors on the same class. The next time both ask simultaneously, you're editing the same file for unrelated reasons — and one of you will break the other's code. SRP is really about **avoiding accidental coupling between actors**.
+The tell is whose signature is on the change request. If the CFO asks you to change `calculatePay()` and the COO asks you to change `reportHours()`, those are two different actors on the same class. The next time both ask simultaneously, you're editing the same file for unrelated reasons — and one of you will break the other's code. SRP is really about **avoiding accidental coupling between actors**.
 
 > **Pause.** Without looking at the next section, sketch a fix. Where would you move `regularHours()`?
 
@@ -72,6 +70,10 @@ Move each method to its own class, sharing a methodless `EmployeeData` data stru
 
 Each class is now a *scope*: private helper methods stay invisible outside it. The three classes know nothing about each other.
 
+The downside: there are now three classes to create and keep track of. A common answer is a small **Facade** in front of them — one object callers talk to, which holds very little code and just delegates to the three classes. (You will meet Facade properly in session 9.)
+
+![An EmployeeFacade that delegates to PayCalculator, HourReporter and EmployeeSaver](./assets/srp-facade.png)
+
 > **Pause.** The fix means three classes where there was one. A skeptic says "that's more complexity." How would you answer? Think about the bug scenario: does having three classes prevent the `regularHours` bug? Why?
 
 ---
@@ -88,7 +90,7 @@ Coined by Bertrand Meyer in 1988:
 
 Session 1 gave you the intuition: `Duck` never changed when new flying behaviors were added. The `FlyBehavior` interface is the abstraction that makes `Duck` closed for modification but open for extension.
 
-Session 8 (Decorator) gives you a full structural pattern built entirely around OCP.
+Session 7 (Decorator) gives you a full structural pattern built entirely around OCP.
 
 ### A thought experiment
 
@@ -112,11 +114,13 @@ All arrows point *toward* the Interactor. A change in the View does not ripple u
 
 A financial report system makes the OCP concrete: the business logic calculates the report. The UI renders it on screen. The printer formats it for paper. If the UI and printer both depend on the financial calculator, then a change to the UI or printer can force us to reopen the financial calculator. OCP says: make the calculator independent of both — the UI and printer depend on the calculator's interfaces, not the other way around.
 
-![OCP financial report: protecting the high-level component from UI/print changes](./assets/ocp-financial-report.png)
+Here is the same system drawn two ways. First, applying the SRP: one responsibility calculates the reportable data, two others present it.
 
-![OCP protection hierarchy: higher components are protected from changes in lower ones](./assets/ocp-protection-hierarchy.png)
+![Applying the SRP: financial data flows into one analyzer, whose report data feeds a web reporter and a print reporter](./assets/ocp-applying-srp.png)
 
-![The component relationships are unidirectional](./assets/ocp-unidirectional-components.png)
+Then the classes, grouped into components. Read the arrows: every arrow that crosses a double line points **toward** the Interactor.
+
+![The classes partitioned into components: Controller, Interactor, Database, Presenters and Views](./assets/ocp-classes-and-components.png)
 
 This is the OCP at the architectural level: separate things by how/why/when they change; arrange dependencies so high-level policy is shielded from low-level volatility.
 

@@ -37,11 +37,29 @@ The primary purpose of software architecture is to **minimize the human resource
 
 A **boundary** separates things that change at different rates or for different reasons. A boundary is a seam in the code where the concrete meets the abstract — where you place an interface so the inner, higher-level code never imports the outer, lower-level code.
 
-![Boundary: business rule calls OutputPort interface; Presenter implements it](./assets/boundary-anatomy.png)
+Here is the book's first example. The business rules need to save data, but they should not know *which* database does it. So they talk to a `DatabaseInterface`, and a `DatabaseAccess` class implements it. The red line is the boundary:
 
-The business rule calls an abstract `OutputPort`. The Presenter implements `OutputPort`. Source code dependency goes *inward* (Presenter → interface); flow of control goes *outward* (business rule calls Presenter via the interface). This is DIP enabling a boundary.
+![The boundary line: BusinessRules and DatabaseInterface above it; DatabaseAccess and Database below it](./assets/drawing-boundaries.png)
 
-![Drawing boundaries: which components belong inside vs outside the line](./assets/drawing-boundaries.png)
+Look at the two arrows that cross the line. Both point **up**, toward the business rules. `DatabaseAccess` knows about the business rules' interface; the business rules know nothing about `DatabaseAccess`. You could replace the whole bottom half and the top half would not be recompiled.
+
+Do the same for the GUI and you get a **plugin architecture**: the business rules sit in the middle, and the database and the GUI plug into them.
+
+![The database and the GUI are plugins to the business rules: every arrow crosses a boundary pointing inward](./assets/plugin-architecture.png)
+
+### What crossing a boundary looks like in code
+
+A boundary crossing is nothing more exotic than a function on one side calling a function on the other. The only question is which way the **source-code dependency** points. There are two cases.
+
+When a lower-level `Client` calls a higher-level `Service`, the call and the dependency go the same way. Nothing special is needed:
+
+![Flow of control crosses the boundary from a lower level to a higher level: Client calls Service directly](./assets/boundary-anatomy.png)
+
+When a higher-level `Client` must call a lower-level `ServiceImpl`, we put an interface on the client's side of the line. Control still flows left to right, but `ServiceImpl` now depends on the interface — the dependency crosses the boundary **against** the flow of control:
+
+![Crossing the boundary against the flow of control: Client calls a Service interface that ServiceImpl implements](./assets/boundary-against-flow.png)
+
+That second picture is the DIP from session 5, and it is the single trick every boundary in this module is built from.
 
 Here is what the violation looks like — and the fix:
 
@@ -85,19 +103,36 @@ Every statement in a program is a **policy** — a rule for transforming input t
 
 **Level**: the distance from the inputs and outputs. The further a policy is from both I/O, the higher its level — and the more stable it should be.
 
-![Policy level: higher level = further from I/O = more stable](./assets/policy-and-level.png)
+The book's example is a tiny encryption program: read a character, translate it, write it out.
 
-Think of policy levels as concentric rings: the outer ring is I/O (keyboard, screen, database, network); the inner ring is your core business logic. A change to the outer ring (e.g., switch from REST to GraphQL) should never force the inner ring to change.
+![A simple encryption program: data flows from Read Char through Translate to Write Char; the dashed source-code dependencies point at Translate](./assets/policy-encryption-dataflow.png)
 
-Example: encryption algorithm (processes input → encrypted output) is high-level. Code that reads keystrokes or writes to a socket is low-level. The high-level encryption component should not depend on the low-level I/O component. If it does, changes to the console API will force the encryption component to recompile.
+`Translate` is the furthest from both the input and the output, so it is the **highest-level** policy. Reading and writing characters are the lowest. It is tempting to write it like this:
+
+```java
+// WRONG: the high-level policy names the low-level I/O functions
+void encrypt() {
+    while (true) {
+        writeChar(translate(readChar()));
+    }
+}
+```
+
+Now `encrypt` depends on the console. Change how characters are read and the encryption code is touched too. The better design gives `Encrypt` two interfaces that it owns, and lets the console classes implement them:
+
+![A better architecture: Encrypt owns the CharReader and CharWriter interfaces; ConsoleReader and ConsoleWriter implement them](./assets/policy-and-level.png)
+
+Everything inside the dashed line is high-level policy. The console classes are outside it and depend on it. A change to the outer ring — a file instead of the keyboard, GraphQL instead of REST — never forces the inner ring to change.
 
 ---
 
 ## Business Rules: Entities and Use Cases
 
-![Business rules: entities and use cases](./assets/business-rules-entities.png)
-
 **Entities** — enterprise-wide critical business rules. They are plain objects (no framework imports) that encode the rules that *define the business*, not just this application. A `Loan` object that knows how to calculate interest is an entity. It would be valid even if you had no web UI, no database.
+
+![The Loan entity as a UML class: three pieces of critical business data and three critical business rules](./assets/business-rules-entities.png)
+
+The top half is *critical business data* (principle, rate, period). The bottom half is the *critical business rules* that work on it. Data and rules together, with nothing else: that is an entity.
 
 ```java
 // Entity: pure business object, no imports from outer layers
@@ -163,8 +198,6 @@ None of these details are mentioned in the inner layers. The inner layers are co
 
 If you look at the top-level package structure of a Spring Boot project and see `controllers`, `repositories`, `services` — it is screaming "we use Spring" not "we process loan applications."
 
-![Screaming Architecture: package structure that reveals the domain](./assets/screaming-architecture.png)
-
 A codebase that screams its domain:
 
 ```
@@ -185,6 +218,8 @@ com.example.loans/
 ```
 
 The domain is visible. The Spring annotation is an implementation detail in `adapters/`.
+
+The `src/` folder of **session 14** is laid out exactly this way — `entities`, `usecases`, `adapters`, `main` — and you will complete it next session. Open it now and read only the folder and file names. Can you tell what the system does?
 
 ---
 

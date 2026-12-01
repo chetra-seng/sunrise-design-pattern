@@ -91,7 +91,9 @@ The fix is the same intuition as ISP: split B so users only depend on what they 
 
 The three cohesion principles pull in different directions.
 
-![Cohesion tension triangle](./assets/cohesion-tension-triangle.png)
+![The cohesion tension diagram: REP, CCP and CRP at the corners. Each edge names the cost of ignoring the principle on the opposite corner](./assets/cohesion-tension-triangle.png)
+
+Read the edges: an architect who focuses only on REP and CRP finds that *too many components change* when a simple requirement arrives (CCP was ignored). One who focuses only on CCP and REP causes *too many unneeded releases* (CRP was ignored). One who focuses only on CCP and CRP ends up with components that are *hard to reuse* (REP was ignored).
 
 - **REP + CCP** favour **larger** components — group more things together so releases are coherent and changes are local.
 - **CRP** pushes toward **smaller** components — don't make downstream teams depend on classes they don't need.
@@ -108,82 +110,80 @@ An architect must find the right balance for the current phase of the project. E
 
 > *Allow no cycles in the component dependency graph.*
 
-When components have cycles — A depends on B, B depends on C, C depends back on A — they can no longer be deployed independently. To release a new version of A, you must first stabilize B and C, but B and C both need the new A to be stable. Everyone is waiting on everyone else.
+Here is a typical application drawn as components. Each arrow means "depends on". Start at any box and follow the arrows: you can never get back to where you started. That is a **directed acyclic graph** (DAG).
 
-The cycle also means a change anywhere in the ring forces a rebuild of the entire ring. You have effectively turned three separate components into one unbreakable monolith. The whole point of having components was to deploy them independently — cycles destroy that property.
+![A typical component diagram with no cycles: Main at the top, Entities at the bottom](./assets/acyclic-deps.png)
 
-![Component cycle example](./assets/component-cycle.png)
+Why it matters: when the team working on `Presenters` makes a release, only `View` and `Main` are affected — follow the arrows *backwards* to see who depends on it. And to build the whole system you simply go bottom-up: `Entities` first, then `Database` and `Interactors`, and so on. Everyone knows the order.
 
-**Breaking a cycle — two options:**
+Now a new requirement arrives. The `User` class inside `Entities` starts using the `Permissions` class inside `Authorizer`:
 
-**Option 1 — apply DIP.** Suppose C depends on A because it uses one interface defined in A. Extract that interface into a new, tiny component D. Now both A and C depend on D; neither depends on the other.
+![A dependency cycle: Entities now depends on Authorizer, which depends on Interactors, which depends on Entities](./assets/component-cycle.png)
 
-Before the fix:
-- A → B → C → A (cycle!)
+`Entities` → `Authorizer` → `Interactors` → `Entities`. A cycle. The three components have effectively become one big component: to release any one of them you must build and test all three together, and the teams are back to stepping on each other. The build order has no correct answer any more, either.
 
-After the fix with a new component D:
-- A → D (A depends on the extracted interface)
-- C → D (C depends on the same extracted interface)
-- B → C (unchanged)
+> **Pause.** Imagine Component A depends on B, and B depends on A. Who is built first? Write out the order. Notice the paradox — that is why cycles are banned.
 
-The dependency graph is now A→D, C→D, B→C — a directed acyclic graph (DAG). No cycles. A, B, C, and D can each be released independently.
+**Breaking a cycle — the book gives two ways:**
 
-**Option 2 — create a shared component.** Both A and C need some shared concept. Instead of A owning it and C importing from A, create a new component (call it `Shared`) that neither A nor C owns. Both depend on `Shared`. The cycle is gone.
+**Option 1 — apply the Dependency Inversion Principle.** Create an interface that has the methods `User` needs. Put that interface **inside `Entities`** and make the class in `Authorizer` implement it. The arrow between the two components now points the other way, and the cycle is gone. No new component is needed.
 
-> **Pause.** Imagine Component A depends on B, and B depends on A. Who deploys first? Write out the deployment ordering. Notice the paradox — that is why cycles are banned.
+![Inverting the dependency: a Permissions interface lives in Entities, and Authorizer implements it](./assets/breaking-cycle-dip.png)
+
+**Option 2 — create a new component that both depend on.** Move the class they both need (`Permissions`) into a new component. `Entities` and `Authorizer` each depend on the new component, and neither depends on the other.
+
+![A new Permissions component that both Entities and Authorizer depend on](./assets/breaking-cycle-new-component.png)
+
+Option 2 means the component structure changes as the application grows. That is normal: the component diagram is not designed up front, it evolves — and someone has to keep watching it for cycles.
 
 ### SDP — Stable Dependencies Principle
 
 > *Depend in the direction of stability.*
 
-A **stable** component is one that:
-- many other components depend on (hard to change without breaking downstream), and
-- has few outgoing dependencies (not forced to change when others do).
+"Stable" here does not mean "rarely changes". It means **hard to change**, because of who is leaning on it.
 
-An **unstable** component has few dependents and many dependencies — it is easy to change because nobody is relying on it.
+![X: a stable component. Three components depend on it; it depends on nothing](./assets/stable-component-x.png)
 
-SDP says: a component should only depend on components that are *more stable* than itself. Here is a worked example with numbers:
+Three components depend on `X`, so there are three good reasons not to change it — `X` is *responsible* to them. And `X` depends on nothing, so nothing outside can force it to change — it is *independent*. That is a stable component.
 
-```
-Component: Entities
-  Fan-in  = 5 (five other components use Entities)
-  Fan-out = 0 (Entities uses nothing external)
-  I = 0 / (5 + 0) = 0   ← maximally stable
+![Y: a very unstable component. Nothing depends on it; it depends on three components](./assets/unstable-component-y.png)
 
-Component: WebController
-  Fan-in  = 0 (nothing depends on WebController)
-  Fan-out = 3 (WebController uses Entities, Gateways, UseCases)
-  I = 3 / (0 + 3) = 1   ← maximally unstable
-```
+`Y` is the opposite. Nothing depends on it, so it is free to change. It depends on three components, so change can reach it from three directions.
 
-SDP rule applied:
-- **WebController (I=1) → Entities (I=0)** ✓ — an unstable component depending on a stable one is fine.
-- **Entities (I=0) → WebController (I=1)** ✗ — a stable component must not depend on an unstable one. Any change to `WebController` would force a change to `Entities`, which in turn forces changes to all five components that depend on `Entities`. A single UI tweak would cascade through the whole system.
+### The instability metric
+
+We can put a number on this. For a component:
+
+- **Fan-in** — incoming dependencies: the number of classes *outside* the component that depend on classes *inside* it.
+- **Fan-out** — outgoing dependencies: the number of classes *inside* the component that depend on classes *outside* it.
+- **Instability** `I = Fan-out / (Fan-in + Fan-out)`, from 0 (maximally stable) to 1 (maximally unstable).
+
+For the two pictures above, counting each box as one class:
+
+| Component | Fan-in | Fan-out | I | Meaning |
+|---|---|---|---|---|
+| `X` | 3 | 0 | 0 / (3 + 0) = **0** | maximally stable |
+| `Y` | 0 | 3 | 3 / (0 + 3) = **1** | maximally unstable |
+
+The SDP says: **a component's `I` should be larger than the `I` of the components it depends on.** In other words, `I` should go *down* as you follow the arrows.
+
+![An ideal configuration: two unstable components (I=1) depend on a stable one (I=0)](./assets/sdp-ideal.png)
+
+Here is the violation. `Stable` is meant to be easy to depend on. But someone made it depend on `Flexible`, a component we designed to be easy to change:
+
+![SDP violation: the Stable component depends on Flexible](./assets/sdp-violation.png)
+
+Now `Flexible` is no longer flexible. Every change to it can ripple into `Stable`, and from there into the two components above. The fix is the one you already know from session 5: put an interface between them (DIP), so `Stable` depends on an abstraction and `Flexible` implements it.
+
+> **Pause.** In the last picture, which arrow breaks the rule "`I` goes down as you follow the arrows"? What is the `I` of each of the two components it connects?
 
 ### SAP — Stable Abstractions Principle
 
 > *A component should be as abstract as it is stable.*
 
-A component that is maximally stable — the one everything else depends on — must be maximally abstract, or it becomes a rigid, concrete core that can never change even when the business needs it to. Stability through abstraction: the concrete details live in the unstable, outermost components; the abstract policies live in the stable, innermost ones.
+If the most stable component — the one everything depends on — is full of concrete code, the system has a rigid core that cannot change even when the business needs it to. The way out is for stable components to be **abstract**: made of interfaces and abstract classes, which can be *extended* without being *modified* (the OCP again).
 
-This connects directly to DIP (session 5): the high-level policy (abstract, stable) should not depend on the low-level detail (concrete, unstable). SAP is DIP applied at the component level.
-
----
-
-### The instability metric
-
-For a component, define:
-- **Fan-in** — the number of classes *outside* the component that depend on classes *inside* it.
-- **Fan-out** — the number of classes *inside* the component that depend on classes *outside* it.
-- **Instability I** = Fan-out / (Fan-in + Fan-out). Range: 0 (maximally stable) to 1 (maximally unstable).
-
-![Instability metric](./assets/instability-metric.png)
-
-The SDP says: the instability of a component should be *greater than* the instability of the components it depends on. Dependencies should flow from unstable (I=1) toward stable (I=0), mirroring the direction of abstractions.
-
-![Acyclic component dependency graph](./assets/acyclic-deps.png)
-
-The diagram above shows a healthy dependency graph: arrows flow consistently from higher-I (outer, changeable) components toward lower-I (inner, stable) components. No arrows point back up.
+So: concrete details live in the unstable, outer components, where change is cheap. Abstract policies live in the stable, inner ones. Put the SDP and the SAP together and you get the DIP (session 5) for components: **dependencies run in the direction of abstraction.**
 
 ---
 
@@ -201,7 +201,7 @@ Pick a codebase you know — a past project, the course's own source, or a publi
 
 Inspect your diagram for cycles. For every cycle you find:
 1. Name the components in the cycle.
-2. Propose a fix — either Option 1 (extract an interface into a new component using DIP) or Option 2 (create a shared component). Draw the fixed graph.
+2. Propose a fix — either Option 1 (invert one dependency with an interface, DIP) or Option 2 (move the shared classes into a new component both depend on). Draw the fixed graph.
 
 ### Step 3 — Measure stability (~10 min)
 

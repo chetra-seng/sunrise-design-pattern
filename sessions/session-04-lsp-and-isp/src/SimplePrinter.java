@@ -1,8 +1,8 @@
-// SimplePrinter — a printer that can only print.
+// SimplePrinter — a printer that can only print. This is the BEFORE state.
 //
-// TODO: Change "implements MultiFunctionDevice" to "implements Printer"
-//       so that SimplePrinter is no longer forced to stub out scan and fax.
-//       Remove the scan() and fax() stubs after the interface change.
+// TODO (Part B, step 2):
+//     - change "implements MultiFunctionDevice" to "implements Printer"
+//     - delete scan() and fax()
 public class SimplePrinter implements MultiFunctionDevice {
 
     @Override
@@ -10,13 +10,13 @@ public class SimplePrinter implements MultiFunctionDevice {
         System.out.println("Printing: " + doc);
     }
 
-    // TODO: remove this method once SimplePrinter implements only Printer
+    // TODO: delete this method once SimplePrinter implements only Printer
     @Override
     public void scan(String doc) {
         throw new UnsupportedOperationException("SimplePrinter cannot scan");
     }
 
-    // TODO: remove this method once SimplePrinter implements only Printer
+    // TODO: delete this method once SimplePrinter implements only Printer
     @Override
     public void fax(String doc) {
         throw new UnsupportedOperationException("SimplePrinter cannot fax");

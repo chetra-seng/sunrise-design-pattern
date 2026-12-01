@@ -86,9 +86,20 @@ But that `instanceof` check **proves that Square is not substitutable for Rectan
 
 LSP extends beyond class hierarchies. Wherever multiple implementations must honor the same interface — REST service endpoints, plugin adapters, data-source swaps — the LSP applies. If one implementation requires special-casing in the caller, the architecture has been violated. The caller should never need to know which concrete implementation it is talking to.
 
-![LSP: REST service dispatch example — violating the contract](./assets/lsp-services-example.png)
+The book's example: you are building an aggregator for many taxi companies. To dispatch a driver, your system calls that company's REST service, and every company agreed to the same URL format:
 
-LSP isn't just about inheritance. It applies to REST services too: if `GET /birds` returns birds that all have a `fly` property, and one service returns penguins with `fly: false`, clients that assume all birds fly are broken by that service's behavior. The contract — not just the interface name, but the *behavioral expectations* — must be honored by every implementation.
+`purplecab.com/driver/Bob/pickupAddress/24 Maple St./pickupTime/153/destination/ORD`
+
+Then one company, Acme, hires programmers who do not read the spec carefully. They shorten `destination` to `dest`. Acme is the biggest company in town, so you cannot simply drop them. What happens to your code?
+
+```java
+// The special case nobody wanted to write
+if (driver.getDispatchUri().startsWith("acme.com")) {
+    // build the URL with "dest" instead of "destination"
+}
+```
+
+That `if` is the same smell as `instanceof Square`. Acme's service is **not substitutable** for the others, so the caller now has to know which company it is talking to. The contract — not just the interface name, but the *behavior* callers expect — must be honored by every implementation.
 
 > **Pause.** Name an example from any domain where a "mathematical is-a" breaks a "behavioral is-a": e.g., a Circle is a Shape, but does that mean a Circle is always substitutable for every Shape in every context?
 
@@ -128,44 +139,64 @@ Extract one interface per user: `U1Ops` (declares `op1`), `U2Ops` (declares `op2
 
 ### The deeper principle
 
-The ISP is not just about avoiding recompilation. At the architectural level it means: **do not bring in a module that carries more than you need.** A framework that bundles a specific database driver forces you to redeploy your application when that driver's internals change — even if you never use the driver. The same lesson, one level up.
+The ISP is not just about avoiding recompilation. At the architectural level it means: **do not bring in a module that carries more than you need.**
 
-![ISP at the architecture level: don't force modules to depend on things they don't use](./assets/isp-architecture-level.png)
+![A problematic architecture: System S depends on Framework F, which depends on Database D](./assets/isp-architecture-level.png)
 
-ISP isn't only about Java interfaces. At the architecture level: if your module imports a library that provides 50 features but you use only 2, you're forced to take every update to those other 48 features. If one of those 48 has a bug or breaking change, your module recompiles and retests — even though you never touched it. That's ISP violation at the package/component level.
+An architect builds system **S** and wants to use framework **F**. The authors of F tied it to one particular database, **D**. So S depends on F, which depends on D.
+
+Now suppose D has features that F never uses, and that S therefore does not care about. A change to those features can still force F to be redeployed, and then S. Worse, a failure in one of those features can break F and S. You are paying for baggage you never asked for — the same lesson as the fat interface, one level up.
 
 ---
 
 ## Exercise — Fix an LSP violation; segregate a fat interface
 
-Open the `src/` skeleton files. This session has two parts.
+Open the `src/` skeleton files. The project compiles and runs as it is — and it shows both problems. Run it first:
+
+```
+cd src
+javac -d out *.java && java -cp out Main
+```
+
+Output before you change anything:
+
+```
+--- Part A: LSP ---
+Rectangle area: 10 (expected 10)
+Square area: 4 (expected 10)   <-- LSP violation
+--- Part B: ISP ---
+Printing: Annual Report
+SimplePrinter cannot scan   <-- forced to implement a method it cannot honor
+```
 
 ### Part A — Fix the Square/Rectangle LSP violation (~20 min)
 
-`Rectangle.java` and `Square.java` are provided. `Main.java` runs an assertion that currently fails when a `Square` is substituted for a `Rectangle`.
+`Square extends Rectangle`, and `Main.stretch(Rectangle r)` sets the width to 5 and the height to 2. With a real `Rectangle` the area is 10. With a `Square` it is 4.
 
-Fill in `Shape.java` (a `// TODO:` interface) and refactor `Rectangle` and `Square` so that both implement `Shape` directly — neither extends the other. The `area()` method should be declared on `Shape`.
-
-After your change, `Main` should print:
-```
-Rectangle area: 10
-Square area: 25
-LSP check passed.
-```
-
-The "LSP check passed" message should print only if no `instanceof` check was needed to use both shapes through the `Shape` interface.
+1. Declare `int area();` in `Shape.java`.
+2. Make `Rectangle` implement `Shape`.
+3. Change `Square` so that it implements `Shape` and **no longer extends** `Rectangle`. Give it one `side` field, a `setSide(int)` method and its own `area()`.
+4. Go back to `Main`. The line `stretch(new Square(5));` no longer compiles. Good — the compiler now stops the bug that used to appear only at runtime. Follow the `// TODO (Part A)` comments to print each area through the `Shape` interface instead.
 
 ### Part B — Segregate a fat interface (~15 min)
 
-`MultiFunctionDevice.java` is a fat interface with three methods: `print(String doc)`, `scan(String doc)`, `fax(String doc)`. `SimplePrinter` can only print — it throws `UnsupportedOperationException` for scan and fax.
+`MultiFunctionDevice` has three methods: `print`, `scan` and `fax`. `SimplePrinter` can only print, so it throws `UnsupportedOperationException` for the other two.
 
-Fill in the `// TODO:` comments in `Printer.java`, `Scanner.java`, and `Fax.java` (three segregated interfaces). Refactor `SimplePrinter.java` so it implements only `Printer`.
+1. Declare one method in each of `Printer.java`, `DocumentScanner.java` and `Fax.java`.
+2. Change `SimplePrinter` so it implements only `Printer`, and delete its `scan()` and `fax()` stubs.
+3. In `Main`, follow the `// TODO (Part B)` comments: hold the printer as a `Printer` and delete the `try` block. It no longer compiles, because a `Printer` has no `scan()` to call.
 
-`Main` should print:
+### Expected output when both parts are done
+
 ```
+--- Part A: LSP ---
+Rectangle area: 10
+Square area: 25
+--- Part B: ISP ---
 Printing: Annual Report
-SimplePrinter does not support scan or fax.
 ```
+
+A finished version is in `solution/` — look only after you have tried.
 
 ---
 

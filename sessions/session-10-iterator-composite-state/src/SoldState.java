@@ -5,16 +5,17 @@ public class SoldState implements State {
         this.gumballMachine = gumballMachine;
     }
 
-    // TODO: insertCoin() — print "Please wait, we're already giving you a gumball"
-    public void insertCoin() { /* TODO */ }
+    // TODO: print "Please wait, we're already giving you a gumball"
+    public void insertQuarter() { /* TODO */ }
 
-    // TODO: ejectCoin() — print "Sorry, you already turned the crank"
-    public void ejectCoin()  { /* TODO */ }
+    // TODO: print "Sorry, you already turned the crank"
+    public void ejectQuarter()  { /* TODO */ }
 
-    // TODO: turnCrank() — print "Turning twice doesn't get you another gumball!"
-    public void turnCrank()  { /* TODO */ }
+    // TODO: print "Turning twice doesn't get you another gumball!"
+    public void turnCrank()     { /* TODO */ }
 
-    // TODO: dispense() — call gumballMachine.releaseBall()
-    //       If count > 0, transition to NoCoinState; else transition to EmptyState and print message
-    public void dispense()   { /* TODO */ }
+    // TODO: call gumballMachine.releaseBall().
+    //       Then, if gumballMachine.getCount() > 0, move to NoQuarterState.
+    //       Otherwise print "Oops, out of gumballs!" and move to SoldOutState.
+    public void dispense()      { /* TODO */ }
 }

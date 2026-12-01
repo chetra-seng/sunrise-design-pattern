@@ -1,10 +1,11 @@
-# Session 10 — Singleton & Command
+# Session 8 — Singleton & Command
 
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 
 **Before you start**
 - Sessions 1–3 are prerequisites for Singleton (static variables, access modifiers).
 - Sessions 1, 3, and 6 are prerequisites for Command (OCP, encapsulation, Strategy's influence).
+- **Mini-project #1 is due today.**
 
 **By the end you'll be able to:**
 - Implement the Singleton Pattern in Java with thread safety.
@@ -107,6 +108,22 @@ public static Singleton getInstance() {
 ```
 
 > **Pause.** In eager initialization, when is the object created — on the first call to `getInstance()`, or earlier? What's the downside if the object is expensive to create but rarely used?
+
+**4. Use an `enum`** — the simplest of all, and the one *Head First Design Patterns* recommends in modern Java:
+
+```java
+public enum Singleton {
+    UNIQUE_INSTANCE;
+
+    // fields and methods go here, like in any class
+    public void doSomething() { /* ... */ }
+}
+
+// usage
+Singleton.UNIQUE_INSTANCE.doSomething();
+```
+
+The JVM guarantees an enum constant is created exactly once, safely, even with many threads. It also closes two doors the other versions leave open: creating a second instance through reflection, and through serialization. If you need a Singleton in Java, start here. The first three versions are still worth knowing because you will meet them in older code — and in interviews.
 
 ---
 
@@ -262,28 +279,52 @@ This is the **Null Object** pattern — a do-nothing stand-in that eliminates nu
 
 ## Exercise
 
-Open the `src/` skeleton files. `Light.java`, `Stereo.java`, `Command.java`, and `RemoteControl.java` are provided.
+Open the `src/` skeleton files. `Light.java`, `Stereo.java`, `Command.java`, `NoCommand.java` and `RemoteControl.java` are provided. `ChocolateBoiler.java` is a finished Singleton for you to read.
 
-**TODO:**
-1. Implement `LightOnCommand` and `LightOffCommand`.
-2. Implement `StereoOnWithCDCommand` — it calls `stereo.on()`, `stereo.setCD()`, `stereo.setVolume(11)`.
+### Step 1 — implement the commands (~20 min)
+
+1. Implement `LightOnCommand` and `LightOffCommand`, including `undo()`.
+2. Implement `StereoOnWithCDCommand` — `execute()` calls `stereo.on()`, `stereo.setCD()`, `stereo.setVolume(11)`.
 3. Implement `StereoOffCommand`.
-4. In `RemoteLoader.main()`, assign these commands to slots 0 (light) and 1 (stereo) and press all on/off buttons.
 
-**Expected output** (abridged):
+### Step 2 — load the remote (~10 min)
+
+In `RemoteLoader.main()`, follow the `// TODO:` comments: put the light commands in slot 0 and the stereo commands in slot 1, press on and off for both, then test undo. Run it from inside `src/`:
+
 ```
-[slot 0] LightOnCommand    LightOffCommand
-[slot 1] StereoOnWithCDCommand    StereoOffCommand
+javac -d out *.java && java -cp out RemoteLoader
+```
+
+Expected output (the slot table is shortened here; it prints all seven slots):
+
+```
+------ Remote Control -------
+[slot 0] LightOnCommand                 LightOffCommand
+[slot 1] StereoOnWithCDCommand          StereoOffCommand
+[slot 2] NoCommand                      NoCommand
 ...
+
 Living Room light is on
 Living Room light is off
 Living Room stereo is on
 Living Room stereo is set for CD input
 Living Room stereo volume set to 11
 Living Room stereo is off
+
+--- Undo test ---
+Living Room light is on
+Living Room light is off
 ```
 
-**Challenge:** Add `undo()` to your on/off commands and implement undo in `RemoteControl`. Call `undoButtonWasPushed()` after pressing the light on button — the light should turn off.
+### Step 3 — challenge: a macro command (~15 min)
+
+Write `MacroCommand`, a `Command` that holds an array of other commands. `execute()` runs them all in order; `undo()` undoes them in **reverse** order. Put a "party mode" macro (light on + stereo on) in slot 2. You should not need to change `RemoteControl` at all — to the remote, a macro is just another `Command`.
+
+### Step 4 — make the boiler safe (~5 min)
+
+`ChocolateBoiler` uses the classic lazy `getInstance()`, which is not thread-safe. Rewrite it as an `enum` with a single constant. Which lines disappear?
+
+A finished version is in `solution/`.
 
 ---
 

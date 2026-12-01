@@ -1,9 +1,12 @@
+import java.util.Iterator;
+
 public class MenuTestDrive {
 
-    static void printMenu(Iterator iterator) {
+    // One loop for every kind of menu. No array code, no list code, no casts.
+    static void printMenu(Iterator<MenuItem> iterator) {
         while (iterator.hasNext()) {
-            MenuItem item = (MenuItem) iterator.next();
-            System.out.printf("%-35s $%.2f  %s%n",
+            MenuItem item = iterator.next();
+            System.out.printf("%-28s $%.2f  %s%n",
                     item.getName(),
                     item.getPrice(),
                     item.isVegetarian() ? "(v)" : "");
@@ -11,8 +14,8 @@ public class MenuTestDrive {
     }
 
     public static void main(String[] args) {
-        PancakeHouseMenu pancakeMenu = new PancakeHouseMenu();
-        DinerMenu        dinerMenu   = new DinerMenu();
+        Menu pancakeMenu = new PancakeHouseMenu();
+        Menu dinerMenu   = new DinerMenu();
 
         System.out.println("--- BREAKFAST ---");
         printMenu(pancakeMenu.createIterator());

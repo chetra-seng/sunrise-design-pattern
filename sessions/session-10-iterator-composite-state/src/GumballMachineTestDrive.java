@@ -1,22 +1,20 @@
 public class GumballMachineTestDrive {
     public static void main(String[] args) {
-        GumballMachine machine = new GumballMachine(5);
+        GumballMachine machine = new GumballMachine(2);
         System.out.println(machine);
 
-        machine.insertCoin();
-        machine.turnCrank();
+        machine.insertQuarter();
+        machine.turnCrank();          // one gumball out, one left
         System.out.println(machine);
 
-        machine.insertCoin();
-        machine.ejectCoin();
-        machine.turnCrank();
+        machine.insertQuarter();
+        machine.ejectQuarter();       // changed our mind
+        machine.turnCrank();          // no quarter: nothing happens
         System.out.println(machine);
 
-        machine.insertCoin();
-        machine.turnCrank();
-        machine.insertCoin();
-        machine.turnCrank();
-        machine.ejectCoin();
+        machine.insertQuarter();
+        machine.turnCrank();          // last gumball: machine sells out
+        machine.insertQuarter();      // refused
         System.out.println(machine);
     }
 }

@@ -1,19 +1,27 @@
-// Square — implements Shape directly. Does NOT extend Rectangle.
-// A square has equal sides; area = side * side.
+// Square — the BEFORE state. "A square is a rectangle", so it extends Rectangle.
+// To stay square it must change width and height together, and that breaks
+// the promise Rectangle makes to its callers.
 //
-// TODO: make Square implement Shape.
-//       Implement area() as side * side.
-public class Square implements Shape {
-    private int side;
+// TODO (Part A, step 3): rewrite this class so that it
+//     - implements Shape and does NOT extend Rectangle
+//     - has a single int field: side
+//     - has setSide(int side)
+//     - has area() returning side * side
+public class Square extends Rectangle {
 
     public Square(int side) {
-        this.side = side;
+        super(side, side);
     }
 
-    // TODO: implement area() — return side * side
-    //       (add @Override once you have declared area() in the Shape interface)
-    public int area() {
-        // TODO
-        return 0;
+    @Override
+    public void setWidth(int w) {
+        this.width  = w;
+        this.height = w;
+    }
+
+    @Override
+    public void setHeight(int h) {
+        this.width  = h;
+        this.height = h;
     }
 }

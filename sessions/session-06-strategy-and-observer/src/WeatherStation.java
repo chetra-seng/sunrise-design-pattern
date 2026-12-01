@@ -10,7 +10,8 @@ public class WeatherStation {
         weatherData.setMeasurements(27.2f, 70.4f, 1012.5f);
         weatherData.setMeasurements(26.0f, 75.0f, 1011.0f);
 
-        // TODO: Exercise Step 2 — create and register a StatisticsDisplay here,
-        //       then push two more measurements, then remove it and push one more.
+        // TODO: Exercise Step 2 — create a StatisticsDisplay (it registers itself),
+        //       push two more measurements, then call
+        //       weatherData.removeObserver(...) on it and push one more.
     }
 }
