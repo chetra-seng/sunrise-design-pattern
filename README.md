@@ -1,23 +1,23 @@
-# Design Patterns & SOLID Course
+# Design Patterns & SOLID
 
-Fifteen two-hour sessions based on *Head First Design Patterns* (2nd ed.) and *Clean Architecture*.
+A 15-session course on writing object-oriented code that's easier to change. Each session runs
+about two hours. The patterns come from *Head First Design Patterns* (2nd ed.), and the SOLID
+and architecture parts come from Uncle Bob's *Clean Architecture*.
 
-## What's in this repo
+## What's in here
 
-| Path | What it is |
-|---|---|
-| `sessions/<session>/lecture.md` | Guided reading — work through this first |
-| `sessions/<session>/assets/` | The diagrams used in the lecture (originals from the two books) |
-| `slides.md`, `slides/` | One slide deck per session (Slidev) |
+Every session has a folder under `sessions/` with two things in it:
 
-The Java exercises, their solutions and the capstone live in a separate repo,
-[`../sunrise-design-pattern-exercises`](../sunrise-design-pattern-exercises): one standalone Maven
-project per session. Students receive one ZIP per session, holding that session's exercise project
-together with its `lecture.md` and `assets/`; solutions are handed out as a separate ZIP after class.
+- `lecture.md`: the reading for that session. Start here.
+- `assets/`: the diagrams the lecture uses, taken straight from the books.
+
+The slides we use in class are in `slides.md` and `slides/`.
+
+You get the Java exercise for each session as a ZIP in class.
 
 ## Sessions
 
-| # | Folder | Topic | Pattern / Principle | Code |
+| # | Folder | Topic | Pattern / Principle | Run this |
 |---|---|---|---|---|
 | 1 | `session-01-why-design` | Why design matters; SimUDuck | Encapsulate what varies; composition over inheritance | `DuckSimulator` |
 | 2 | `session-02-paradigms-and-vocabulary` | Three paradigms; UML; dependency vs. flow of control | Structured / OO / Functional | `Main` |
@@ -35,36 +35,41 @@ together with its `lecture.md` and `assets/`; solutions are handed out as a sepa
 | 14 | `session-14-clean-architecture` | Concentric circles; Dependency Rule; Humble Objects | **Clean Architecture** | `main.Main` (four packages) |
 | 15 | `session-15-capstone-and-better-living` | Capstone presentations; patternitis; next steps | Synthesis | capstone presentations |
 
-## How to work through a session
+## How to do a session
 
-1. **Read `lecture.md`** from top to bottom. Stop at every **Pause** prompt and actually answer it before reading on.
-2. **Open the exercise folder** from the session's ZIP in IntelliJ IDEA (**File → Open…**). Each file in `src/main/java` has `// TODO:` comments telling you what to write.
-3. **Fill in the TODOs**, then press the green ▶ next to `main` (the class named in the table above) and compare the output with the lecture.
-4. **Stuck?** Compare with the solution, handed out after class.
+1. **Read the lecture** from top to bottom. When you hit a **Pause**, stop and actually answer it
+   before you keep going. Skipping them is the fastest way to not learn anything.
+2. **Open the exercise** from your ZIP in IntelliJ IDEA (**File → Open…**). The files in
+   `src/main/java` have `// TODO:` comments telling you what to write.
+3. **Fill in the TODOs**, then click the green ▶ next to `main` in the class from the "Run this"
+   column. Check your output against the lecture.
+4. **Stuck?** The solution comes out after class.
 
 ### Running the code
 
-Every exercise is a Maven project, so IntelliJ sets it up when you open the folder: no
-configuration, no terminal. If IntelliJ asks for a JDK, choose **Download JDK** and pick version 27.
-Open **one exercise folder at a time**; session 10 has three, one per sub-folder.
+Each exercise is a Maven project, so IntelliJ sets everything up when you open the folder. No
+config, no terminal. If it asks for a JDK, pick **Download JDK** and choose version 27.
 
-Two exercises do **not** compile until you finish them, on purpose: session 2 and
-session 5. Their lectures explain why. Every other exercise compiles and runs as shipped.
+Open one exercise folder at a time. Session 10 has three of them, one per sub-folder.
 
-## Prerequisites
+The exercises for sessions 2 and 5 won't compile until you finish them. That's on purpose, and
+the lecture explains why. Everything else compiles and runs straight out of the ZIP.
+
+## Before you start
 
 - Java 27
-- VS Code (with the [Extension Pack for Java](https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack)) or IntelliJ IDEA
-- Comfort with classes, interfaces, and inheritance in any OO language
+- IntelliJ IDEA, or VS Code with the
+  [Extension Pack for Java](https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack)
+- You're comfortable with classes, interfaces and inheritance in some OO language
 
-## Slide deck
-
-The slides accompany the in-person sessions. To run them locally:
+## Running the slides
 
 ```bash
 pnpm install
 pnpm run dev
 ```
 
-Then visit <http://localhost:3030>. Slide images are served from `public/`, which holds a copy of
-every file in `sessions/*/assets/`. If you add or change a diagram, copy it to `public/` too.
+The deck opens at <http://localhost:3030>.
+
+Slide images are served from `public/`, which is a copy of every `sessions/*/assets/` folder. If
+you add or change a diagram, copy it into `public/` as well.
