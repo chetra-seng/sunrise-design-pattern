@@ -326,11 +326,11 @@ layout: default
 
 # Exercise
 
-`session-11-proxy-and-compound-mvc/src/`
+Open the exercise project in IntelliJ. Press ▶ next to `main` in each file below.
 
-**1. Virtual proxy:** implement `ImageProxy.display()`. Run `ProxyTestDrive` — three covers listed, one loaded, once.
+**1. Virtual proxy:** implement `ImageProxy.display()`. Run `ProxyTestDrive.java` — three covers listed, one loaded, once.
 
-**2. Tiny MVC:** implement `PlayerModel.notifyObservers()` and the three `PlayerController` methods. Run `MvcTestDrive`:
+**2. Tiny MVC:** implement `PlayerModel.notifyObservers()` and the three `PlayerController` methods. Run `MvcTestDrive.java`:
 
 ```
 [user clicks PLAY]

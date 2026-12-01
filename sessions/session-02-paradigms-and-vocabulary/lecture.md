@@ -153,7 +153,7 @@ You are not expected to memorize this table. Its purpose is orientation: when yo
 
 ## Exercise — Introduce an abstraction
 
-Open the `src/` skeleton files. The starting program is a three-layer reporter:
+Open this exercise project in IntelliJ. The starting program is a three-layer reporter:
 
 `Main` → `ReportService` → `ConsoleReportWriter`
 
@@ -169,7 +169,7 @@ On paper (or in a text file), draw a class diagram showing the three classes and
 
 The `ReportWriter` interface is already declared for you — read it. Then follow the `// TODO:` comments in `ReportService.java` so that `ReportService` depends on the **interface** `ReportWriter`, not on `ConsoleReportWriter` directly.
 
-Run it from the session's `src/` folder with `javac -d out *.java && java -cp out Main`. Expected output:
+Press ▶ next to `main` in `Main.java` in IntelliJ. Expected output:
 ```
 === Monthly Report ===
 Revenue: $12,400

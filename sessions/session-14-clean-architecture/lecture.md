@@ -195,7 +195,7 @@ The catch is that the client still depends, through the facade, on every service
 
 Which one to pick? The honest answer from the book: you guess, you watch, and you upgrade to a full boundary when the pain of not having one shows up. Building every boundary in full "just in case" is its own mistake — over-engineering costs real time too.
 
-> **Pause.** In the `src/` project for this session, the use case talks to the database through `LoanRepository`. Which of the three partial boundaries is that closest to? What would make it a *full* boundary?
+> **Pause.** In this session's exercise project, the use case talks to the database through `LoanRepository`. Which of the three partial boundaries is that closest to? What would make it a *full* boundary?
 
 ---
 
@@ -225,7 +225,7 @@ Two habits keep tests on the right side of the boundary:
 - **Do not test through volatile things.** Test business rules by calling the use case, not the GUI. That is exactly why the Presenter above was separated from the View.
 - **Give tests their own way in.** The book calls it a *testing API*: a set of entry points that lets a test reach the business rules directly, skipping the slow and awkward parts — the database, security checks, the network. In our loan project, `ProcessLoanApplication` with an in-memory repository and a fake `OutputPort` *is* that way in.
 
-> **Pause.** You want to test "a loan is rejected when the payment is more than 40% of income". Which classes from the `src/` project does your test create? Which ones does it not need at all?
+> **Pause.** You want to test "a loan is rejected when the payment is more than 40% of income". Which classes from the exercise project does your test create? Which ones does it not need at all?
 
 ---
 
@@ -278,11 +278,11 @@ Mini-project #2 is due this session: your small app using at least 4 design patt
 
 ## Capstone project — assigned
 
-**Capstone:** Refactor a provided medium-sized legacy app toward Clean Architecture, applying SOLID principles and at least 5 design patterns. The app is in the repository at `capstone/legacy-app/TrainingCenter.java`: a single large class with mixed concerns that works and prints a known output. `capstone/README.md` has the full brief. Your goal is to:
+**Capstone:** Refactor a provided medium-sized legacy app toward Clean Architecture, applying SOLID principles and at least 5 design patterns. Unzip `capstone.zip` and open the `capstone` folder in IntelliJ. Its `src/main/java/TrainingCenter.java` is a single large class with mixed concerns that works and prints a known output. The project's `README.md` has the full brief. Your goal is to:
 1. Identify and name the violations (which SOLID principles are broken, which patterns are missing).
 2. Refactor toward Clean Architecture — separate entities, use cases, adapters.
 3. Apply at least 5 patterns (Strategy, Observer, Factory, Decorator, etc.) where they genuinely improve the design.
-4. Keep the behavior: your version must print exactly what `capstone/legacy-app/expected-output.txt` contains.
+4. Keep the behavior: your version must print exactly what `expected-output.txt` in the capstone project contains.
 5. Document the before-and-after with a component diagram.
 
 **Due:** Session 15 (final session). Presentations: 5–10 minutes each.
@@ -323,7 +323,7 @@ Draw the dependency diagram of any 3-layer system you know (e.g., Controller →
 
 ## Exercise — Finish a Clean Architecture project (~35 min)
 
-Open the `src/` folder. For the first time in this course the code is split into **packages**, one per circle:
+Open this exercise folder in IntelliJ IDEA. For the first time in this course the code under `src/main/java` is split into **packages**, one per circle:
 
 | Folder | Circle | Contents |
 |---|---|---|
@@ -355,12 +355,7 @@ Implement the two methods of `LoanPresenter`. All formatting belongs here, not i
 
 ### Step 4 — run it
 
-From inside `src/`:
-
-```
-javac -d out entities/*.java usecases/*.java adapters/*.java main/*.java
-java -cp out main.Main
-```
+In IntelliJ, open `src/main/java/main/Main.java` and press the green ▶ next to `main`.
 
 Expected output:
 
@@ -375,9 +370,9 @@ Reason: Monthly payment exceeds 40% of income
 
 ### Step 5 — prove the boundary works (~10 min)
 
-Write a second repository, `adapters/FileLoanRepository.java`, that returns one hard-coded applicant of your own (pretend it read a file). Change **one line** in `Main` to use it. Then answer: how many files in `entities/` and `usecases/` did you open? It should be zero.
+Write a second repository, `src/main/java/adapters/FileLoanRepository.java`, that returns one hard-coded applicant of your own (pretend it read a file). Change **one line** in `Main` to use it. Then answer: how many files in `entities/` and `usecases/` did you open? It should be zero.
 
-A finished version of Steps 2–4 is in `solution/`.
+A finished version of Steps 2–4 is in the solution (handed out after class).
 
 **Reading:** CA chapters 22–32.
 

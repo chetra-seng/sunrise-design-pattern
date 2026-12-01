@@ -307,13 +307,13 @@ layout: default
 
 # Exercise
 
-`session-10-iterator-composite-state/`
+Open one project at a time in IntelliJ. Press ▶ next to `main` in the file named below.
 
-**Iterator** (`src/`): implement `DinerMenuIterator` (`hasNext()`, `next()`). Run `MenuTestDrive` — before, LUNCH is empty.
+**Iterator** (`iterator-and-state`): implement `DinerMenuIterator` (`hasNext()`, `next()`). Run `MenuTestDrive.java` — before, LUNCH is empty.
 
-**State** (`src/`): read `NoQuarterState`, then implement `HasQuarterState` and `SoldState`. Run `GumballMachineTestDrive`. Keep the state diagram open.
+**State** (`iterator-and-state`): read `NoQuarterState`, then implement `HasQuarterState` and `SoldState`. Run `GumballMachineTestDrive.java`. Keep the state diagram open.
 
-**Composite** (`src-composite/`): one TODO in `Menu.print()`. Run `MenuTestDrive` — the dessert menu nested in the diner menu must print.
+**Composite** (`composite`): one TODO in `Menu.print()`. Run its `MenuTestDrive.java` — the dessert menu nested in the diner menu must print.
 
 ---
 layout: default
@@ -321,7 +321,7 @@ layout: default
 
 # Midterm Code Review (~40 min)
 
-Codebase: `midterm-review/`. It compiles and runs. **Review it, do not fix it.**
+Open the `midterm-review` project in IntelliJ. Press ▶ next to `main` in `Main.java`. **Review it, do not fix it.**
 
 In pairs, 25 minutes. Write down:
 

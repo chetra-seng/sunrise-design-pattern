@@ -195,11 +195,11 @@ Session 1's anti-pattern inherited behavior: `Duck.fly()` gave `RubberDuck` code
 
 ## Exercise — Add a condiment
 
-Open the `src/` skeleton files. `Espresso` and `HouseBlend` are provided. `CondimentDecorator`, `Mocha`, and `Whip` are stubbed with `// TODO:` comments.
+Open this exercise project in IntelliJ IDEA. `Espresso` and `HouseBlend` are provided. `CondimentDecorator`, `Mocha`, and `Whip` are stubbed with `// TODO:` comments.
 
 ### Step 1 — complete the skeleton (~15 min)
 
-Fill in `CondimentDecorator`, `Mocha`, and `Whip`, then run it from inside `src/` with `javac -d out *.java && java -cp out StarbuzzCoffee`. It should print (0.89 + 0.20 + 0.20 + 0.10 = 1.39):
+Fill in `CondimentDecorator`, `Mocha`, and `Whip`, then press ▶ next to `main` in `StarbuzzCoffee.java` in IntelliJ. It should print (0.89 + 0.20 + 0.20 + 0.10 = 1.39):
 
 ```
 Espresso $1.99
@@ -387,9 +387,9 @@ Reach for one when the same `if/else` over types appears in a second place, when
 
 ## Exercise — Franchise pizza stores
 
-Open the `src/` skeleton files. `Pizza`, `NYStyleCheesePizza`, `ChicagoStyleCheesePizza`, and `PizzaStore` are provided.
+Open the exercise project (this folder). `Pizza`, `NYStyleCheesePizza`, `ChicagoStyleCheesePizza`, and `PizzaStore` are provided.
 
-**Step 1 (~15 min):** In `NYPizzaStore.java` and `ChicagoPizzaStore.java`, implement `createPizza()` to return the correct regional pizza for type `"cheese"`. Run `PizzaTestDrive` (`javac -d out *.java && java -cp out PizzaTestDrive`). Expected output:
+**Step 1 (~15 min):** In `NYPizzaStore.java` and `ChicagoPizzaStore.java`, implement `createPizza()` to return the correct regional pizza for type `"cheese"`. Press ▶ next to `main` in `PizzaTestDrive.java` in IntelliJ. Expected output:
 
 ```
 Preparing NY Style Sauce and Cheese Pizza
@@ -415,7 +415,7 @@ Joel ordered a Chicago Style Deep Dish Cheese Pizza
 
 **Step 2 — challenge (~10 min):** Add `NYStyleVeggiePizza` and make `NYPizzaStore` return it for type `"veggie"`. Count the existing classes you change. It should be **one** — `NYPizzaStore`, the class whose whole job is that decision. `PizzaStore`, `Pizza` and the Chicago classes stay untouched.
 
-A finished version of both exercises is in `solution/`.
+The solution for both exercises is handed out after class.
 
 ---
 

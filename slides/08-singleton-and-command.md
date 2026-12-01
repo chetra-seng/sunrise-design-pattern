@@ -367,12 +367,13 @@ class: text-sm
 
 # Exercise
 
-Open `session-08-singleton-and-command/src/`.
+Open this exercise project in IntelliJ.
 
 **Command TODO:**
 1. Implement `LightOnCommand`, `LightOffCommand`, `StereoOnWithCDCommand`, `StereoOffCommand` (with `undo()`)
 2. Fill in `RemoteLoader.main()` — light in slot 0, stereo in slot 1, press all buttons
 3. Test undo: press slot 0 on → `undoButtonWasPushed()` → light turns off
+4. Press ▶ next to `main` in `RemoteLoader.java`
 
 ```
 --- Undo test ---

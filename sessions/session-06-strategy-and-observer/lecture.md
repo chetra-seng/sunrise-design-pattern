@@ -115,7 +115,7 @@ The rubber duck picks `FlyNoWay` + `Squeak`. A decoy duck picks `FlyNoWay` + `Mu
 
 ```java
 Duck mallard = new MallardDuck();
-mallard.performFly();           // FlyWithWings  → "Flap flap"
+mallard.performFly();           // FlyWithWings  → "I'm flying with wings!"
 mallard.performQuack();         // Quack         → "Quack"
 
 mallard.setQuackBehavior(new MuteQuack());
@@ -352,15 +352,11 @@ public class CurrentConditionsDisplay implements Observer, DisplayElement {
 
 ## Exercise — Build the weather notification system
 
-Open the `src/` skeleton files. The duck classes are there too (run `MiniDuckSimulator` to check your Part 1 work); this exercise uses the weather classes.
+Open the exercise project (this folder) in IntelliJ. The duck classes are there too (press ▶ next to `main` in `MiniDuckSimulator.java` to check your Part 1 work); this exercise uses the weather classes.
 
 ### Step 1 — complete the skeleton (~20 min)
 
-Fill in the `// TODO:` comments in `WeatherData.java` and `CurrentConditionsDisplay.java`, then run it from inside `src/`:
-
-```
-javac -d out *.java && java -cp out WeatherStation
-```
+Fill in the `// TODO:` comments in `WeatherData.java` and `CurrentConditionsDisplay.java`, then press ▶ next to `main` in `WeatherStation.java` in IntelliJ.
 
 Expected output:
 
@@ -392,7 +388,7 @@ Count the lines you changed in `WeatherData` to add the new display. It should b
 
 Change `Observer.update()` to take no arguments, add the three getters to `WeatherData`, and make both displays pull what they need. The output must not change.
 
-A finished version of Steps 1 and 2 is in `solution/`.
+The solution for Steps 1 and 2 will be handed out after class.
 
 ---
 

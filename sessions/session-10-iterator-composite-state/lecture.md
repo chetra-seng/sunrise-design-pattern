@@ -281,13 +281,13 @@ Adding a `WinnerState` (one customer in ten gets two gumballs) now means writing
 
 ## Exercise
 
-There are two code folders this session. Compile and run each from inside its own folder with `javac -d out *.java && java -cp out <TestDrive>`.
+Open one project folder at a time in IntelliJ IDEA. Each project has its own `pom.xml` and Java files under `src/main/java`.
 
-### 1. Iterator (`src/`, ~10 min)
+### 1. Iterator (`iterator-and-state`, ~10 min)
 
 - `MenuItem`, `Menu`, `DinerMenu` and `PancakeHouseMenu` are provided.
 - `DinerMenuIterator.java` is stubbed. Implement `hasNext()` and `next()`.
-- Run `MenuTestDrive`. Before your change the LUNCH section is empty. After it:
+- In IntelliJ, press ▶ next to `main` in `MenuTestDrive.java`. Before your change the LUNCH section is empty. After it:
 
 ```
 --- BREAKFAST ---
@@ -303,11 +303,11 @@ Soup of the Day              $3.29
 Hotdog                       $3.05  
 ```
 
-### 2. State (`src/`, ~20 min)
+### 2. State (`iterator-and-state`, ~20 min)
 
 - `State.java`, `GumballMachine.java`, `NoQuarterState.java` and `SoldOutState.java` are complete. Read `NoQuarterState` first.
 - `HasQuarterState.java` and `SoldState.java` are stubbed with `// TODO:`. Fill in the messages and the transitions. Keep the state diagram next to you.
-- Run `GumballMachineTestDrive`. The machine starts with two gumballs. Expected output:
+- In IntelliJ, press ▶ next to `main` in `GumballMachineTestDrive.java`. The machine starts with two gumballs. Expected output:
 
 ```
 
@@ -344,21 +344,21 @@ State: SoldOutState
 
 ```
 
-### 3. Composite (`src-composite/`, ~10 min)
+### 3. Composite (`composite`, ~10 min)
 
 This lives in its own folder because its `MenuItem` is a different class from the Iterator one (here it extends `MenuComponent`).
 
 - `MenuComponent`, `MenuItem`, `Waitress` and `MenuTestDrive` are complete.
 - `Menu.print()` has one `// TODO:`: loop over the children and call `print()` on each.
-- Run `MenuTestDrive`. Before your change only the "ALL MENUS" heading prints. After it, the pancake menu, the diner menu **and the dessert menu nested inside the diner menu** all print.
+- In IntelliJ, press ▶ next to `main` in this project's `MenuTestDrive.java`. Before your change only the "ALL MENUS" heading prints. After it, the pancake menu, the diner menu **and the dessert menu nested inside the diner menu** all print.
 
-Finished versions are in `solution/` and `solution-composite/`.
+The solutions will be handed out after class.
 
 ---
 
 ## Midterm code review (in class, ~40 min)
 
-No new material. You review a small codebase you have not seen — the `midterm-review/` folder of this session — the way you would review a colleague's pull request. It compiles and runs; do not fix it, review it.
+No new material. Open the `midterm-review` project in IntelliJ and press ▶ next to `main` in `Main.java`. Review this unfamiliar codebase the way you would review a colleague's pull request. It compiles and runs; do not fix it, review it.
 
 **In pairs, 25 minutes.** Read the code and write down:
 

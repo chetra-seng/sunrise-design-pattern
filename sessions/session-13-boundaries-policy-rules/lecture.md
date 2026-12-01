@@ -219,7 +219,7 @@ com.example.loans/
 
 The domain is visible. The Spring annotation is an implementation detail in `adapters/`.
 
-The `src/` folder of **session 14** is laid out exactly this way — `entities`, `usecases`, `adapters`, `main` — and you will complete it next session. Open it now and read only the folder and file names. Can you tell what the system does?
+In the session 14 exercise project (`session-14-clean-architecture`), `src/main/java` is laid out this way — `entities`, `usecases`, `adapters`, `main` — and you will complete it next session. Open it now and read only the folder and file names. Can you tell what the system does?
 
 ---
 

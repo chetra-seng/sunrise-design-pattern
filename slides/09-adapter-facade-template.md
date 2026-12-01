@@ -323,15 +323,15 @@ layout: default
 
 # Exercise
 
-`session-09-adapter-facade-template/src/` — four small programs, one test drive each.
+Open this exercise project in IntelliJ. Press ▶ next to `main` in each test drive below.
 
-**1. Adapter:** fill in `TurkeyAdapter` (`quack()` → `gobble()`, `fly()` × 5). Run `DuckTestDrive`.
+**1. Adapter:** fill in `TurkeyAdapter` (`quack()` → `gobble()`, `fly()` × 5). Run `DuckTestDrive.java`.
 
-**2. Adapter for a third-party API:** `ThirdPartySmsClient` is a vendor class you cannot change. Implement `SmsNotifierAdapter` so the app only sees *our* `Notifier`. Run `NotifierTestDrive`.
+**2. Adapter for a third-party API:** `ThirdPartySmsClient` is a vendor class you cannot change. Implement `SmsNotifierAdapter` so the app only sees *our* `Notifier`. Run `NotifierTestDrive.java`.
 
-**3. Facade:** fill in `watchMovie()` and `endMovie()` in `HomeTheaterFacade`. Run `HomeTheaterTestDrive`.
+**3. Facade:** fill in `watchMovie()` and `endMovie()` in `HomeTheaterFacade`. Run `HomeTheaterTestDrive.java`.
 
-**4. Template Method:** fill in `brew()` and `addCondiments()` in `Tea` and `Coffee`. Run `BeverageTestDrive`.
+**4. Template Method:** fill in `brew()` and `addCondiments()` in `Tea` and `Coffee`. Run `BeverageTestDrive.java`.
 
 > The school switches SMS vendor next year. Which files change?
 ---

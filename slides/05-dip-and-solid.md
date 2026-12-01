@@ -237,7 +237,7 @@ layout: default
 
 **Step 3** (~10 min): fill in `AppFactory.java` (interface) and `AppFactoryImpl.java` (concrete, wires everything). `Main.java` is provided — don't change it.
 
-Expected output:
+Press ▶ next to `main` in `Main.java` in IntelliJ. Expected output:
 ```
 Processing order 42 for alice@example.com
 Found order: Order #42 - Standing Desk

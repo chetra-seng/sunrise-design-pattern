@@ -132,7 +132,7 @@ This is the OCP at the architectural level: separate things by how/why/when they
 
 ## Exercise — Refactor an SRP-violating Employee
 
-Open the `src/` skeleton files. `Employee.java` is a god-class that violates the SRP: `calculatePay()`, `reportHours()`, and `save()` all live in the same class, and both pay and reporting share a `regularHours()` helper.
+Open this exercise project in IntelliJ. `Employee.java` is a god-class that violates the SRP: `calculatePay()`, `reportHours()`, and `save()` all live in the same class, and both pay and reporting share a `regularHours()` helper.
 
 ### Step 1 — spot the actors (~5 min)
 
@@ -146,7 +146,7 @@ Fill in the `// TODO:` comments in `PayCalculator.java`, `HourReporter.java`, an
 - `HourReporter`: owns `reportHours()`. The regular-hours rule for reporting: HR wants total hours worked (no overtime split). `reportHours()` returns a formatted string: `"<name>: <hours>h"`.
 - `EmployeeSaver`: owns `save()`. For this exercise, `save()` just prints `"Saving employee: <name>"`.
 
-The expected output from `Main`:
+Press ▶ next to `main` in `Main.java` in IntelliJ. Expected output:
 ```
 Pay for Alice: $80.00
 Alice: 10h

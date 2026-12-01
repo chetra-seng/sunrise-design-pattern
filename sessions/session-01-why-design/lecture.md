@@ -207,11 +207,7 @@ Notice the two principles doing the work:
 
 ### Code along
 
-The `src/` folder holds this exact design as a skeleton. Fill in every `// TODO:`, then run it from inside `src/`:
-
-```
-javac -d out *.java && java -cp out DuckSimulator
-```
+The exercise project in this folder holds this exact design as a skeleton. Fill in every `// TODO:` in `src/main/java`, then press ▶ next to `main` in `DuckSimulator.java` in IntelliJ.
 
 Expected output (the rubber duck and the grounded mallard print nothing when asked to fly):
 
@@ -221,7 +217,7 @@ Flap flap
 I'm a rubber duck
 ```
 
-A finished version is in `solution/`.
+A finished version is in the solution (handed out after class).
 
 That shape — *varying behavior factored into interchangeable objects you can swap at runtime* — is one you'll meet again and again. It has a name. We'll get to it later in the course; for now, what matters is that you've **built** it and felt why it beats the alternatives.
 

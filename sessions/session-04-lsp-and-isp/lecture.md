@@ -151,12 +151,7 @@ Now suppose D has features that F never uses, and that S therefore does not care
 
 ## Exercise — Fix an LSP violation; segregate a fat interface
 
-Open the `src/` skeleton files. The project compiles and runs as it is — and it shows both problems. Run it first:
-
-```
-cd src
-javac -d out *.java && java -cp out Main
-```
+Open the exercise project (this folder) in IntelliJ. The project compiles and runs as it is — and it shows both problems. First, press ▶ next to `main` in `Main.java`.
 
 Output before you change anything:
 
@@ -196,7 +191,7 @@ Square area: 25
 Printing: Annual Report
 ```
 
-A finished version is in `solution/` — look only after you have tried.
+The solution will be handed out after class — look only after you have tried.
 
 ---
 

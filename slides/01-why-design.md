@@ -422,6 +422,8 @@ model.performFly();                     // (grounded — no new subclass needed)
 
 No new subclass. No recompile. The behavior just changes at runtime.
 
+In the exercise project, fill in the TODOs, then press ▶ next to `main` in `DuckSimulator.java` in IntelliJ.
+
 ---
 layout: default
 ---

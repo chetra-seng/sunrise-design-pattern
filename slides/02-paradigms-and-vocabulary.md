@@ -307,7 +307,7 @@ All source-code dependencies follow the flow of control.
 
 The project does **not compile** until Step 2 is done. That error is the exercise.
 
-Expected output (unchanged):
+Press ▶ next to `main` in `Main.java` in IntelliJ. Expected output (unchanged):
 ```
 === Monthly Report ===
 Revenue: $12,400

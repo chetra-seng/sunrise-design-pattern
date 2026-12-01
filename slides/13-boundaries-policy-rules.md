@@ -242,4 +242,4 @@ For an app you know or have written:
 3. Name one **interface adapter** (converts domain ↔ external)
 4. Does its package structure scream domain or framework?
 
-Then open `session-14-clean-architecture/src/` and read only the folder and file names. What does that system do?
+Then open `src/main/java` in the session 14 exercise project (`session-14-clean-architecture`) and read only the folder and file names. What does that system do?

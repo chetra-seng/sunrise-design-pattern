@@ -230,7 +230,7 @@ layout: default
 
 # Exercise — Part A: Fix Square/Rectangle
 
-Run `Main` first. The project compiles and shows the bug:
+In IntelliJ, press ▶ next to `main` in `Main.java` first. The project compiles and shows the bug:
 
 ```
 Rectangle area: 10 (expected 10)

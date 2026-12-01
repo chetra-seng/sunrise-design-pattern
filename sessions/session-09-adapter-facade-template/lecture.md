@@ -305,20 +305,20 @@ The high-level component (`CaffeineBeverage`) calls the low-level components (`T
 
 ## Exercise
 
-Open the `src/` skeleton files. There are four small programs in the folder; each has its own test drive. Compile once from inside `src/` with `javac -d out *.java`, then run each with `java -cp out <TestDrive>`.
+Open this exercise project in IntelliJ IDEA. There are four small programs in the project; each has its own test drive.
 
 ### 1. Adapter — Turkey as a Duck (~10 min)
 
 - `Duck.java`, `Turkey.java`, and `WildTurkey.java` are provided.
 - `TurkeyAdapter.java` has `// TODO:` comments. Implement `quack()` and `fly()`.
-- Run `DuckTestDrive`. The adapter should gobble once and fly five short hops.
+- Press ▶ next to `main` in `DuckTestDrive.java` in IntelliJ. The adapter should gobble once and fly five short hops.
 
 ### 2. Adapter — wrap a third-party API (~20 min)
 
 This is the adapter you will write most often in real work. `ThirdPartySmsClient` stands in for a vendor library: you cannot change it, and its method (`submitTextMessage(countryCode, localNumber, text)`) does not look like anything in your application. Your application wants to talk to `Notifier`, an interface **you** own.
 
 - Implement `SmsNotifierAdapter.notifyUser(...)` following the `// TODO:` steps: split the phone number, cut long messages to 160 characters, call the vendor, check the status.
-- Run `NotifierTestDrive`. Expected output (the second line is cut at 160 `x` characters):
+- Press ▶ next to `main` in `NotifierTestDrive.java` in IntelliJ. Expected output (the second line is cut at 160 `x` characters):
 
 ```
 [vendor SMS] +855 12345678 : Design Patterns class starts at 6pm. Bring your laptop.
@@ -330,13 +330,13 @@ This is the adapter you will write most often in real work. `ThirdPartySmsClient
 ### 3. Facade — home theater (~10 min)
 
 - The six subsystem classes are finished. `HomeTheaterFacade.java` has two methods with `// TODO:` lists.
-- Run `HomeTheaterTestDrive`. `watchMovie` should print twelve subsystem lines after "Get ready to watch a movie...", and `endMovie` seven after "Shutting movie theater down...".
+- Press ▶ next to `main` in `HomeTheaterTestDrive.java` in IntelliJ. `watchMovie` should print twelve subsystem lines after "Get ready to watch a movie...", and `endMovie` seven after "Shutting movie theater down...".
 
 ### 4. Template Method — Coffee and Tea (~10 min)
 
 - `CaffeineBeverage.java` has the template method and abstract steps. Read it.
 - `Tea.java` and `Coffee.java` are stubbed. Fill in `brew()` and `addCondiments()`.
-- Run `BeverageTestDrive`. Expected output:
+- Press ▶ next to `main` in `BeverageTestDrive.java` in IntelliJ. Expected output:
 
 ```
 Making tea...
@@ -352,7 +352,7 @@ Pouring into cup
 Adding sugar and milk
 ```
 
-A finished version of all four is in `solution/`.
+The solution for all four exercises is handed out after class.
 
 ---
 

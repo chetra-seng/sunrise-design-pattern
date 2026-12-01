@@ -260,7 +260,7 @@ layout: default
 
 # Pause — Discuss
 
-> In the `src/` project for this session, the use case talks to the database through `LoanRepository`. Which of the three partial boundaries is that closest to? What would make it a *full* boundary?
+> In this session's exercise project, the use case talks to the database through `LoanRepository`. Which of the three partial boundaries is that closest to? What would make it a *full* boundary?
 
 ---
 layout: default
@@ -296,7 +296,7 @@ layout: default
 
 # Pause — Discuss
 
-> You want to test "a loan is rejected when the payment is more than 40% of income". Which classes from the `src/` project does your test create? Which ones does it not need at all?
+> You want to test "a loan is rejected when the payment is more than 40% of income". Which classes from the exercise project does your test create? Which ones does it not need at all?
 
 ---
 layout: default
@@ -304,17 +304,12 @@ layout: default
 
 # Exercise — Finish the Loan Project
 
-`session-14-clean-architecture/src/` — four packages, one per circle.
+Open `session-14-clean-architecture` in IntelliJ. Under `src/main/java`: four packages, one per circle.
 
 1. Read only the `import` lines. Who imports whom? (`entities` imports nothing)
 2. Implement `ProcessLoanApplication.apply(...)`
 3. Implement the two `LoanPresenter` methods
-4. Run:
-
-```
-javac -d out entities/*.java usecases/*.java adapters/*.java main/*.java
-java -cp out main.Main
-```
+4. Press ▶ next to `main` in `src/main/java/main/Main.java` in IntelliJ.
 
 ```
 Loan APPROVED for Sokha
@@ -348,7 +343,7 @@ layout: default
 
 **Mini-project #2 due:** app with 4+ patterns. Code + write-up naming pattern roles.
 
-**Capstone assigned:** Refactor `capstone/legacy-app/TrainingCenter.java` toward Clean Architecture:
+**Capstone assigned:** Unzip `capstone.zip` and open the `capstone` folder in IntelliJ. Refactor its `src/main/java/TrainingCenter.java` toward Clean Architecture:
 - Identify SOLID violations
 - Separate entities / use cases / adapters
 - Apply 5+ patterns intentionally

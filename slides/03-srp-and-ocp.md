@@ -262,13 +262,13 @@ layout: default
 
 # Exercise — Split Employee by Actor
 
-Open `src/`. `Employee.java` is the SRP-violating god-class (read it, don't change it).
+Open the exercise project in IntelliJ. `Employee.java` is the SRP-violating god-class (read it, don't change it).
 
 **Step 1** (~5 min): identify which actor each method answers to.
 
 **Step 2** (~25 min): fill in `PayCalculator.java`, `HourReporter.java`, `EmployeeSaver.java`.
 
-Expected output:
+Press ▶ next to `main` in `Main.java` in IntelliJ. Expected output:
 ```
 Pay for Alice: $80.00
 Alice: 10h

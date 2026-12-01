@@ -247,14 +247,14 @@ The Gang of Four catalog has 23 patterns. You now know 14 of them well. Here are
 
 ## Exercise
 
-Open the `src/` skeleton files. There are two small programs. Compile from inside `src/` with `javac -d out *.java`.
+Open the exercise project (this folder) in IntelliJ IDEA. The starter files for both programs are under `src/main/java`.
 
 ### Step 1 — Virtual proxy (~15 min)
 
 `Image` is the Subject, `RealImage` the RealSubject, `ImageProxy` the Proxy. A `RealImage` is slow to create because it loads its file in the constructor.
 
 - Implement `ImageProxy.display()`: create the `RealImage` the first time only, then forward the call.
-- Run `java -cp out ProxyTestDrive`. Expected output:
+- In IntelliJ, press ▶ next to `main` in `ProxyTestDrive.java`. Expected output:
 
 ```
 Album opened. Covers in the list:
@@ -280,7 +280,7 @@ Five classes: `PlayerModel`, `PlayerView`, `PlayerController`, plus the two inte
 
 - In `PlayerModel`, implement `notifyObservers()` (Observer).
 - In `PlayerController`, make each click call the matching model method (the controller is the view's Strategy).
-- Run `java -cp out MvcTestDrive`. Expected output:
+- In IntelliJ, press ▶ next to `main` in `MvcTestDrive.java`. Expected output:
 
 ```
 [user clicks PLAY]
@@ -310,7 +310,7 @@ For each scenario below, name the proxy type (Remote, Virtual, or Protection):
 2. A PDF viewer shows the first page immediately but generates the rest on demand, only when you scroll to them.
 3. A file system API allows reading files freely but blocks any write if the current user doesn't own the file.
 
-A finished version of the code is in `solution/`.
+The solution will be handed out after class.
 
 ---
 

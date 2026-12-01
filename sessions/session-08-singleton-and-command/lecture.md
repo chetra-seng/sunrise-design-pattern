@@ -279,7 +279,7 @@ This is the **Null Object** pattern — a do-nothing stand-in that eliminates nu
 
 ## Exercise
 
-Open the `src/` skeleton files. `Light.java`, `Stereo.java`, `Command.java`, `NoCommand.java` and `RemoteControl.java` are provided. `ChocolateBoiler.java` is a finished Singleton for you to read.
+Open this exercise project in IntelliJ IDEA. `Light.java`, `Stereo.java`, `Command.java`, `NoCommand.java` and `RemoteControl.java` are provided. `ChocolateBoiler.java` is a finished Singleton for you to read.
 
 ### Step 1 — implement the commands (~20 min)
 
@@ -289,11 +289,7 @@ Open the `src/` skeleton files. `Light.java`, `Stereo.java`, `Command.java`, `No
 
 ### Step 2 — load the remote (~10 min)
 
-In `RemoteLoader.main()`, follow the `// TODO:` comments: put the light commands in slot 0 and the stereo commands in slot 1, press on and off for both, then test undo. Run it from inside `src/`:
-
-```
-javac -d out *.java && java -cp out RemoteLoader
-```
+In `RemoteLoader.main()`, follow the `// TODO:` comments: put the light commands in slot 0 and the stereo commands in slot 1, press on and off for both, then test undo. Press ▶ next to `main` in `RemoteLoader.java` in IntelliJ.
 
 Expected output (the slot table is shortened here; it prints all seven slots):
 
@@ -324,7 +320,7 @@ Write `MacroCommand`, a `Command` that holds an array of other commands. `execut
 
 `ChocolateBoiler` uses the classic lazy `getInstance()`, which is not thread-safe. Rewrite it as an `enum` with a single constant. Which lines disappear?
 
-A finished version is in `solution/`.
+The solution is handed out after class.
 
 ---
 

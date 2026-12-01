@@ -263,10 +263,10 @@ layout: default
 
 # Step 1 — Complete the Skeleton (~15 min)
 
-Open the `src/` files. `Espresso` and `HouseBlend` are complete.  
+Open this exercise project in IntelliJ. `Espresso` and `HouseBlend` are complete.  
 `CondimentDecorator`, `Mocha`, and `Whip` have `// TODO:` comments.
 
-Fill them in so `StarbuzzCoffee.main` prints:
+Fill them in, then press ▶ next to `main` in `StarbuzzCoffee.java`. Expected output:
 
 ```
 Espresso $1.99
@@ -559,12 +559,12 @@ layout: default
 
 # Exercise
 
-Open `session-07-decorator-and-factory/src/`. The `Pizza`, `NYStyleCheesePizza`, `ChicagoStyleCheesePizza`, and `PizzaStore` are provided.
+Open this exercise project in IntelliJ. The `Pizza`, `NYStyleCheesePizza`, `ChicagoStyleCheesePizza`, and `PizzaStore` are provided.
 
 **TODO** in `NYPizzaStore.java` and `ChicagoPizzaStore.java`:
 - Implement `createPizza()` to return the correct regional pizza for type `"cheese"`
 
-**Run** `PizzaTestDrive`. Last line for each store:
+Press ▶ next to `main` in `PizzaTestDrive.java`. Last line for each store:
 
 ```
 Ethan ordered a NY Style Sauce and Cheese Pizza

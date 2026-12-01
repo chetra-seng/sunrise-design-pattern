@@ -162,7 +162,7 @@ double payment = new LoanCalculator().monthlyPayment(10_000, new PersonalLoan(),
 
 ## Exercise — Wire it all together with DIP
 
-Open the `src/` skeleton files.
+Open the exercise project (this folder) in IntelliJ.
 
 `MySqlOrderRepo.java` and `SmtpMailer.java` are provided and fully implemented (simple stubs for this exercise). `OrderProcessor.java` is an empty shell, and the three interfaces have no methods yet.
 
@@ -187,7 +187,7 @@ Fill in `// TODO:` in `AppFactory.java` (the interface, declare `createOrderProc
 
 `Main.java` already exists and calls `AppFactory factory = new AppFactoryImpl()`. You should not need to change it.
 
-Run it from inside `src/` with `javac -d out *.java && java -cp out Main`. A finished version is in `solution/`.
+Press ▶ next to `main` in `Main.java` in IntelliJ. The solution will be handed out after class.
 
 Expected output:
 ```

@@ -538,7 +538,7 @@ layout: default
 
 # Weather Station
 
-**Step 1 (~20 min)** — fill the TODOs in `WeatherData` and `CurrentConditionsDisplay`. Run `WeatherStation`:
+**Step 1 (~20 min)** — fill the TODOs in `WeatherData` and `CurrentConditionsDisplay`. In IntelliJ, press ▶ next to `main` in `WeatherStation.java`:
 
 ```
 Current conditions: 28.5 C and 65.0% humidity
