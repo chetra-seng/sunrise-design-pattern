@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 10 — Iterator, Composite & State
+# 10. Iterator, Composite & State
 
 ---
 layout: default

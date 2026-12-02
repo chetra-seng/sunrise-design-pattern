@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 7 — Decorator & the Factory Family
+# 7. Decorator & the Factory Family
 
 ---
 layout: default
@@ -39,7 +39,7 @@ layout: default
 
 # Starbuzz and the Class Explosion
 
-<img src="/class-explosion.png" style="max-height: 270px; margin: 0 auto; display: block;" />
+<img :src="'/class-explosion.png'" style="max-height: 270px; margin: 0 auto; display: block;" />
 
 One subclass for every combination of drink and condiments.
 
@@ -477,11 +477,11 @@ layout: default
 
 Before (dependent store — high-level depends on low-level concretes):
 
-<img src="/dependent-pizza-store-diagram.png" style="height: 180px; object-fit: contain;" />
+<img :src="'/dependent-pizza-store-diagram.png'" style="height: 180px; object-fit: contain;" />
 
 After Factory Method (both depend on `Pizza` abstraction):
 
-<img src="/dip-after-factory-method.png" style="height: 180px; object-fit: contain;" />
+<img :src="'/dip-after-factory-method.png'" style="height: 180px; object-fit: contain;" />
 
 ---
 layout: default

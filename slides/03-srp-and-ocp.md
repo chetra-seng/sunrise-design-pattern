@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 3 — SRP & OCP
+# 3. SRP & OCP
 
 ---
 layout: default
@@ -61,7 +61,7 @@ layout: default
 
 # The Employee Problem
 
-<img src="/srp-employee-class.png" style="max-height: 140px; margin: 0 auto;" />
+<img :src="'/srp-employee-class.png'" style="max-height: 140px; margin: 0 auto;" />
 
 One class. Three methods. **Three different actors.**
 
@@ -77,7 +77,7 @@ layout: default
 
 # Symptom 1 — Accidental Duplication
 
-<img src="/srp-shared-algorithm.png" style="max-height: 200px; margin: 0 auto;" />
+<img :src="'/srp-shared-algorithm.png'" style="max-height: 200px; margin: 0 auto;" />
 
 `calculatePay()` and `reportHours()` both call `regularHours()`.
 
@@ -97,7 +97,7 @@ layout: default
 
 # The Fix — Separate by Actor
 
-<img src="/srp-separated-classes.png" style="max-height: 200px; margin: 0 auto;" />
+<img :src="'/srp-separated-classes.png'" style="max-height: 200px; margin: 0 auto;" />
 
 Three classes. Zero shared helpers. Methodless `EmployeeData` shared as data only.
 
@@ -145,7 +145,7 @@ layout: default
 
 # Too Many Classes? Add a Facade
 
-<img src="/srp-facade.png" style="max-height: 260px; margin: 0 auto;" />
+<img :src="'/srp-facade.png'" style="max-height: 260px; margin: 0 auto;" />
 
 `EmployeeFacade` holds almost no code. It creates the three classes and delegates to them.
 
@@ -190,7 +190,7 @@ layout: default
 
 # OCP — Dependency Direction Protects
 
-<img src="/ocp-unidirectional-components.png" style="max-height: 230px; margin: 0 auto;" />
+<img :src="'/ocp-unidirectional-components.png'" style="max-height: 230px; margin: 0 auto;" />
 
 > If component **A** must be protected from **B**, then **B depends on A**.
 

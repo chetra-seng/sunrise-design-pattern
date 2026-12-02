@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 14 — The Clean Architecture
+# 14. The Clean Architecture
 
 ---
 layout: default
@@ -127,7 +127,7 @@ Source dependency must go: Presenter → Use Case (inward).
 
 **Solution:** use case defines `OutputPort` interface. Presenter implements it.
 
-<img src="/crossing-boundaries.png" style="height: 280px; object-fit: contain;" />
+<img :src="'/crossing-boundaries.png'" style="height: 280px; object-fit: contain;" />
 
 Data crossing boundaries: plain DTOs, not `@Entity` JPA objects.
 
@@ -238,11 +238,12 @@ Think of `main` as a **plugin**. A test `main`, a dev `main` and a production `m
 
 ---
 layout: two-cols
+layoutClass: gap-12
 ---
 
 # Partial Boundary — Strategy
 
-<img src="/partial-boundary-strategy.png" style="max-height: 200px;" />
+<img :src="'/partial-boundary-strategy.png'" style="height: 200px; max-width: 100%; object-fit: contain;" />
 
 One interface. The dashed arrow is the shortcut nothing prevents.
 
@@ -250,7 +251,7 @@ One interface. The dashed arrow is the shortcut nothing prevents.
 
 # Partial Boundary — Facade
 
-<img src="/partial-boundary-facade.png" style="max-height: 200px;" />
+<img :src="'/partial-boundary-facade.png'" style="height: 200px; max-width: 100%; object-fit: contain;" />
 
 No interface at all. The client still depends on every service behind the facade.
 

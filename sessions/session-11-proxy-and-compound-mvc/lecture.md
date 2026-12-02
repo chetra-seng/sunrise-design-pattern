@@ -1,4 +1,4 @@
-# Session 11 — Proxy & Compound Patterns (MVC)
+# 11. Proxy & Compound Patterns (MVC)
 
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 

@@ -1,4 +1,4 @@
-# Session 4 — LSP & ISP: Liskov Substitution and Interface Segregation
+# 4. LSP & ISP: Liskov Substitution and Interface Segregation
 
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 

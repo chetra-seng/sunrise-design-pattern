@@ -1,4 +1,4 @@
-# Session 15 — Capstone Reviews & Better Living with Patterns
+# 15. Capstone Reviews & Better Living with Patterns
 
 *The final session. Today is presentation day and synthesis.*
 

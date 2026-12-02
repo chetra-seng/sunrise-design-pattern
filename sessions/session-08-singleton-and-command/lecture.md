@@ -1,4 +1,4 @@
-# Session 8 — Singleton & Command
+# 8. Singleton & Command
 
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 

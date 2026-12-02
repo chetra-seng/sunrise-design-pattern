@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 5 — DIP & SOLID in Practice
+# 5. DIP & SOLID in Practice
 
 ---
 layout: default
@@ -113,7 +113,7 @@ layout: default
 
 # Abstract Factory — Confine the `new`
 
-<img src="/dip-abstract-factory.png" style="max-height: 240px; margin: 0 auto;" />
+<img :src="'/dip-abstract-factory.png'" style="max-height: 240px; margin: 0 auto;" />
 
 `Application` imports only `Service` (interface) and `ServiceFactory` (interface).  
 `ServiceFactoryImpl` holds the `new ConcreteImpl()` — on the concrete side of the boundary.
@@ -134,7 +134,7 @@ layout: default
 
 # DB and UI Depend on Business Rules
 
-<img src="/dip-db-ui-depend-on-business-rules.png" style="max-height: 240px; margin: 0 auto;" />
+<img :src="'/dip-db-ui-depend-on-business-rules.png'" style="max-height: 240px; margin: 0 auto;" />
 
 Business rules name neither the database nor the UI.  
 DB and UI are **plugins** to the business rules — swappable without touching the core.

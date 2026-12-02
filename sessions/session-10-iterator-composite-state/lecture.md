@@ -1,4 +1,4 @@
-# Session 10 — Iterator, Composite & State
+# 10. Iterator, Composite & State
 
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 

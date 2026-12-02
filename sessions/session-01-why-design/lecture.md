@@ -1,4 +1,4 @@
-# Session 1 — Why Design? Why Patterns?
+# 1. Why Design? Why Patterns?
 
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 

@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 1 — Why Design? Why Patterns?
+# 1. Why Design? Why Patterns?
 
 ---
 layout: default
@@ -69,15 +69,16 @@ That curve — more people, less output — is what a **structural mess** looks 
 
 ---
 layout: two-cols
+layoutClass: gap-12 content-center
 ---
 
-<img :src="'/headcount-growth.png'" style="max-height: 320px;" />
+<img :src="'/headcount-growth.png'" style="height: 220px; max-width: 100%; object-fit: contain;" />
 
 **Payroll climbs every release.**
 
 ::right::
 
-<img :src="'/productivity-decline.png'" style="max-height: 320px;" />
+<img :src="'/productivity-decline.png'" style="height: 220px; max-width: 100%; object-fit: contain;" />
 
 **Productivity falls toward zero.**
 
@@ -85,9 +86,14 @@ layout: two-cols
 layout: quote
 ---
 
-"We'll go fast now and clean it up later."
+# “We'll go fast now and clean it up later.”
 
 The first time, that's often a sensible call. The trouble is the pressure **never lets up**, so "later" never comes. The mess compounds, and the shortcut that was supposed to make you faster makes you **permanently slower**.
+
+<style>
+h1 { font-size: 3.25rem; line-height: 1.2; font-style: italic; text-wrap: balance; margin-bottom: 2.5rem; }
+h1 + p { opacity: 1; }
+</style>
 
 ---
 layout: default
@@ -172,14 +178,16 @@ Left alone, it loses every time.
 layout: quote
 ---
 
+# “Of the two, the changeable one is worth more.”
+
 A program that **works perfectly but can't be changed** will stop being useful the moment requirements move — and they always move.
 
 A program that **doesn't do everything yet but is easy to change** can be made to do anything.
 
-Of the two, the changeable one is **worth more**.
-
 <style>
-.slidev-layout { zoom: 0.9; }
+h1 { font-size: 3.25rem; line-height: 1.2; font-style: italic; text-wrap: balance; margin-bottom: 2.5rem; }
+h1 ~ p { opacity: 1; }
+p + p { margin-top: 1rem; }
 </style>
 
 ---

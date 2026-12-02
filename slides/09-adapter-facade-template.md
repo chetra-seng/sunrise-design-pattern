@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 9 — Adapter, Facade & Template Method
+# 9. Adapter, Facade & Template Method
 
 ---
 layout: default

@@ -1,4 +1,4 @@
-# Session 14 — The Clean Architecture
+# 14. The Clean Architecture
 
 *A guided lesson. Stop at the **Pause** prompts and answer before reading on.*
 

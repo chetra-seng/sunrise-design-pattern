@@ -1,4 +1,4 @@
-# Session 6 — Strategy & Observer
+# 6. Strategy & Observer
 
 *A guided lesson. Read it start to finish; work the code as you go; stop at the **Pause** prompts and actually answer them before reading on.*
 

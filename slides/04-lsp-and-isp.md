@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 4 — LSP & ISP
+# 4. LSP & ISP
 
 ---
 layout: default
@@ -47,7 +47,7 @@ layout: default
 
 # LSP — A Conforming Example
 
-<img src="/lsp-license-conforms.png" style="max-height: 220px; margin: 0 auto;" />
+<img :src="'/lsp-license-conforms.png'" style="max-height: 220px; margin: 0 auto;" />
 
 `Billing` calls `calcFee()` on a `License`.  
 `PersonalLicense` and `BusinessLicense` each compute fees differently.  
@@ -60,7 +60,7 @@ layout: default
 
 # LSP — The Canonical Violation
 
-<img src="/lsp-square-rectangle.png" style="max-height: 200px; margin: 0 auto;" />
+<img :src="'/lsp-square-rectangle.png'" style="max-height: 200px; margin: 0 auto;" />
 
 `Square extends Rectangle`. The caller assumes independent width/height:
 
@@ -140,11 +140,12 @@ layout: default
 
 ---
 layout: two-cols
+layoutClass: gap-12
 ---
 
-# ISP — The Fat Interface Problem
+# ISP — Fat Interface
 
-<img src="/isp-fat-interface.png" style="max-height: 220px;" />
+<img :src="'/isp-fat-interface.png'" style="height: 220px; max-width: 100%; object-fit: contain;" />
 
 `OPS` has `op1`, `op2`, `op3`.  
 Each user uses **only one** operation.  
@@ -155,7 +156,7 @@ In Java: `User1` imports `OPS` → depends on all three → recompiled when `op2
 
 # ISP — Segregated
 
-<img src="/isp-segregated.png" style="max-height: 220px;" />
+<img :src="'/isp-segregated.png'" style="height: 220px; max-width: 100%; object-fit: contain;" />
 
 Separate interfaces per user.  
 `User1` imports only `U1Ops` → only recompiled when `op1` changes.
@@ -176,7 +177,7 @@ layout: default
 
 # ISP at the Architecture Level
 
-<img src="/isp-architecture-level.png" style="max-height: 150px; margin: 0 auto;" />
+<img :src="'/isp-architecture-level.png'" style="max-height: 150px; margin: 0 auto;" />
 
 System **S** uses Framework **F**. F is bound to Database **D**.
 

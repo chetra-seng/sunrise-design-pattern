@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 2 — Programming Paradigms & Design Vocabulary
+# 2. Programming Paradigms & Design Vocabulary
 
 ---
 layout: default
@@ -202,7 +202,7 @@ layout: default
 
 # Dependencies vs. Flow of Control
 
-<img src="/dependencies-vs-flow-of-control.png" style="max-height: 200px; margin: 0 auto;" />
+<img :src="'/dependencies-vs-flow-of-control.png'" style="max-height: 200px; margin: 0 auto;" />
 
 When A calls B, the flow of control goes A → B.  
 The source-code dependency goes the same way: A must `import` B.
@@ -213,7 +213,7 @@ layout: default
 
 # Dependency Inversion
 
-<img src="/dependency-inversion.png" style="max-height: 230px; margin: 0 auto;" />
+<img :src="'/dependency-inversion.png'" style="max-height: 230px; margin: 0 auto;" />
 
 Insert an interface. Now:
 - **Flow of control**: HL1 → ML1 (unchanged at runtime)

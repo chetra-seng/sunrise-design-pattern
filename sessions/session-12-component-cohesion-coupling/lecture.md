@@ -1,4 +1,4 @@
-# Session 12 — Component Cohesion & Coupling
+# 12. Component Cohesion & Coupling
 
 *A guided lesson. Read it start to finish; stop at the **Pause** prompts and answer before reading on.*
 

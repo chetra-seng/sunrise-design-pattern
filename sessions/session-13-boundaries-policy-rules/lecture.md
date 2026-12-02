@@ -1,4 +1,4 @@
-# Session 13 — Boundaries, Policy & Business Rules
+# 13. Boundaries, Policy & Business Rules
 
 *A guided lesson. Stop at the **Pause** prompts and answer before reading on.*
 

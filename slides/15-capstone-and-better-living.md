@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 15 — Capstone Reviews & Better Living with Patterns
+# 15. Capstone Reviews & Better Living with Patterns
 
 ---
 layout: default

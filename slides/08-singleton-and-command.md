@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 8 — Singleton & Command
+# 8. Singleton & Command
 
 ---
 layout: default
@@ -223,13 +223,14 @@ layout: default
 
 ---
 layout: two-cols
+layoutClass: gap-12
 ---
 
 # The Diner Analogy
 
 **Waitress** takes an **Order Slip** from the **Customer**, passes it to the **Short-Order Cook**, who reads it and prepares the meal.
 
-<img src="/command-diner-mapping.png" style="max-height: 300px; object-fit: contain;" />
+<img :src="'/command-diner-mapping.png'" style="max-height: 300px; object-fit: contain;" />
 
 ::right::
 

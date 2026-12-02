@@ -19,21 +19,21 @@ You get the Java exercise for each session as a ZIP in class.
 
 | # | Folder | Topic | Pattern / Principle | Run this |
 |---|---|---|---|---|
-| 1 | `session-01-why-design` | Why design matters; SimUDuck | Encapsulate what varies; composition over inheritance | `DuckSimulator` |
-| 2 | `session-02-paradigms-and-vocabulary` | Three paradigms; UML; dependency vs. flow of control | Structured / OO / Functional | `Main` |
-| 3 | `session-03-srp-and-ocp` | Employee and its three actors; the financial report | **SRP** · **OCP** | `Main` |
-| 4 | `session-04-lsp-and-isp` | Square/Rectangle; the fat interface | **LSP** · **ISP** | `Main` |
-| 5 | `session-05-dip-and-solid` | Volatile vs. stable; Abstract Factory; SOLID together | **DIP** · SOLID synthesis | `Main` |
-| 6 | `session-06-strategy-and-observer` | Ducks again; Weather Station; push vs. pull | **Strategy** · **Observer** | `MiniDuckSimulator`, `WeatherStation` |
-| 7 | `session-07-decorator-and-factory` | Starbuzz Coffee; Pizza stores | **Decorator** · **Simple Factory** · **Factory Method** · **Abstract Factory** | `StarbuzzCoffee`, `PizzaTestDrive` |
-| 8 | `session-08-singleton-and-command` | Chocolate Boiler; Remote Control | **Singleton** · **Command** | `RemoteLoader` |
-| 9 | `session-09-adapter-facade-template` | Turkey adapter; wrapping a vendor API; Home Theater; Coffee/Tea | **Adapter** · **Facade** · **Template Method** | `DuckTestDrive`, `NotifierTestDrive`, `HomeTheaterTestDrive`, `BeverageTestDrive` |
-| 10 | `session-10-iterator-composite-state` | Diner/Pancake menus; menu trees; Gumball Machine; midterm review | **Iterator** · **Composite** · **State** | `MenuTestDrive`, `GumballMachineTestDrive`; `composite/`; `midterm-review/` |
-| 11 | `session-11-proxy-and-compound-mvc` | Proxies; MVC; the patterns we skip | **Proxy** · **Compound Patterns** · **MVC** | `ProxyTestDrive`, `MvcTestDrive` |
-| 12 | `session-12-component-cohesion-coupling` | Component diagrams; the instability metric | **REP** · **CCP** · **CRP** · **ADP** · **SDP** · **SAP** | paper exercise |
-| 13 | `session-13-boundaries-policy-rules` | Boundaries, levels, entities and use cases | Boundaries · Policy · Business Rules | reads session 14's exercise |
-| 14 | `session-14-clean-architecture` | Concentric circles; Dependency Rule; Humble Objects | **Clean Architecture** | `main.Main` (four packages) |
-| 15 | `session-15-capstone-and-better-living` | Capstone presentations; patternitis; next steps | Synthesis | capstone presentations |
+| 1 | [`session-01-why-design`](sessions/session-01-why-design/lecture.md) | Why design matters; SimUDuck | Encapsulate what varies; composition over inheritance | `DuckSimulator` |
+| 2 | [`session-02-paradigms-and-vocabulary`](sessions/session-02-paradigms-and-vocabulary/lecture.md) | Three paradigms; UML; dependency vs. flow of control | Structured / OO / Functional | `Main` |
+| 3 | [`session-03-srp-and-ocp`](sessions/session-03-srp-and-ocp/lecture.md) | Employee and its three actors; the financial report | **SRP** · **OCP** | `Main` |
+| 4 | [`session-04-lsp-and-isp`](sessions/session-04-lsp-and-isp/lecture.md) | Square/Rectangle; the fat interface | **LSP** · **ISP** | `Main` |
+| 5 | [`session-05-dip-and-solid`](sessions/session-05-dip-and-solid/lecture.md) | Volatile vs. stable; Abstract Factory; SOLID together | **DIP** · SOLID synthesis | `Main` |
+| 6 | [`session-06-strategy-and-observer`](sessions/session-06-strategy-and-observer/lecture.md) | Ducks again; Weather Station; push vs. pull | **Strategy** · **Observer** | `MiniDuckSimulator`, `WeatherStation` |
+| 7 | [`session-07-decorator-and-factory`](sessions/session-07-decorator-and-factory/lecture.md) | Starbuzz Coffee; Pizza stores | **Decorator** · **Simple Factory** · **Factory Method** · **Abstract Factory** | `StarbuzzCoffee`, `PizzaTestDrive` |
+| 8 | [`session-08-singleton-and-command`](sessions/session-08-singleton-and-command/lecture.md) | Chocolate Boiler; Remote Control | **Singleton** · **Command** | `RemoteLoader` |
+| 9 | [`session-09-adapter-facade-template`](sessions/session-09-adapter-facade-template/lecture.md) | Turkey adapter; wrapping a vendor API; Home Theater; Coffee/Tea | **Adapter** · **Facade** · **Template Method** | `DuckTestDrive`, `NotifierTestDrive`, `HomeTheaterTestDrive`, `BeverageTestDrive` |
+| 10 | [`session-10-iterator-composite-state`](sessions/session-10-iterator-composite-state/lecture.md) | Diner/Pancake menus; menu trees; Gumball Machine; midterm review | **Iterator** · **Composite** · **State** | `MenuTestDrive`, `GumballMachineTestDrive`; `composite/`; `midterm-review/` |
+| 11 | [`session-11-proxy-and-compound-mvc`](sessions/session-11-proxy-and-compound-mvc/lecture.md) | Proxies; MVC; the patterns we skip | **Proxy** · **Compound Patterns** · **MVC** | `ProxyTestDrive`, `MvcTestDrive` |
+| 12 | [`session-12-component-cohesion-coupling`](sessions/session-12-component-cohesion-coupling/lecture.md) | Component diagrams; the instability metric | **REP** · **CCP** · **CRP** · **ADP** · **SDP** · **SAP** | paper exercise |
+| 13 | [`session-13-boundaries-policy-rules`](sessions/session-13-boundaries-policy-rules/lecture.md) | Boundaries, levels, entities and use cases | Boundaries · Policy · Business Rules | reads session 14's exercise |
+| 14 | [`session-14-clean-architecture`](sessions/session-14-clean-architecture/lecture.md) | Concentric circles; Dependency Rule; Humble Objects | **Clean Architecture** | `main.Main` (four packages) |
+| 15 | [`session-15-capstone-and-better-living`](sessions/session-15-capstone-and-better-living/lecture.md) | Capstone presentations; patternitis; next steps | Synthesis | capstone presentations |
 
 ## How to do a session
 

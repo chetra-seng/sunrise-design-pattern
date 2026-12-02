@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 12 — Component Cohesion & Coupling
+# 12. Component Cohesion & Coupling
 
 ---
 layout: default
@@ -191,7 +191,7 @@ layout: default
 
 # ADP — A Graph With No Cycles
 
-<img src="/acyclic-deps.png" style="max-height: 330px; margin: 0 auto; display: block;" />
+<img :src="'/acyclic-deps.png'" style="max-height: 330px; margin: 0 auto; display: block;" />
 
 Follow the arrows from any box: you never come back. Build order is bottom-up, starting at `Entities`.
 
@@ -201,7 +201,7 @@ layout: default
 
 # ADP — One Arrow Creates a Cycle
 
-<img src="/component-cycle.png" style="max-height: 330px; margin: 0 auto; display: block;" />
+<img :src="'/component-cycle.png'" style="max-height: 330px; margin: 0 auto; display: block;" />
 
 `Entities` now uses `Authorizer`. `Entities → Authorizer → Interactors → Entities`: three components become one.
 
@@ -215,11 +215,12 @@ layout: default
 
 ---
 layout: two-cols
+layoutClass: gap-12
 ---
 
 # Fix 1 — Invert (DIP)
 
-<img src="/breaking-cycle-dip.png" style="max-height: 230px;" />
+<img :src="'/breaking-cycle-dip.png'" style="height: 230px; max-width: 100%; object-fit: contain;" />
 
 Put an interface **inside `Entities`**. `Authorizer` implements it. No new component.
 
@@ -227,17 +228,18 @@ Put an interface **inside `Entities`**. `Authorizer` implements it. No new compo
 
 # Fix 2 — New Component
 
-<img src="/breaking-cycle-new-component.png" style="max-height: 230px;" />
+<img :src="'/breaking-cycle-new-component.png'" style="height: 230px; max-width: 100%; object-fit: contain;" />
 
 Move the shared class into a component both depend on.
 
 ---
 layout: two-cols
+layoutClass: gap-12
 ---
 
 # Stable
 
-<img src="/stable-component-x.png" style="max-height: 220px;" />
+<img :src="'/stable-component-x.png'" style="height: 220px; max-width: 100%; object-fit: contain;" />
 
 Three depend on `X`. `X` depends on nothing. Hard to change. **I = 0**
 
@@ -245,7 +247,7 @@ Three depend on `X`. `X` depends on nothing. Hard to change. **I = 0**
 
 # Unstable
 
-<img src="/unstable-component-y.png" style="max-height: 220px;" />
+<img :src="'/unstable-component-y.png'" style="height: 220px; max-width: 100%; object-fit: contain;" />
 
 Nothing depends on `Y`. `Y` depends on three. Free to change. **I = 1**
 
@@ -259,7 +261,7 @@ layout: default
 - **Fan-out** — classes *inside* that depend on classes *outside*
 - **I = Fan-out / (Fan-in + Fan-out)** — 0 is stable, 1 is unstable
 
-<img src="/sdp-ideal.png" style="max-height: 200px; margin: 0 auto; display: block;" />
+<img :src="'/sdp-ideal.png'" style="max-height: 200px; margin: 0 auto; display: block;" />
 
 **SDP rule:** `I` goes *down* as you follow the arrows.
 
@@ -269,7 +271,7 @@ layout: default
 
 # SDP Violation
 
-<img src="/sdp-violation.png" style="max-height: 280px; margin: 0 auto; display: block;" />
+<img :src="'/sdp-violation.png'" style="max-height: 280px; margin: 0 auto; display: block;" />
 
 `Stable` depends on `Flexible`. Now `Flexible` is hard to change too. Fix: an interface between them (DIP).
 

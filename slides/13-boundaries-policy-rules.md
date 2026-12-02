@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 13 — Boundaries, Policy & Business Rules
+# 13. Boundaries, Policy & Business Rules
 
 ---
 layout: default
@@ -72,7 +72,7 @@ layout: default
 
 A boundary separates things that change for different reasons.
 
-<img src="/drawing-boundaries.png" style="max-height: 300px; margin: 0 auto; display: block;" />
+<img :src="'/drawing-boundaries.png'" style="max-height: 300px; margin: 0 auto; display: block;" />
 
 Both arrows that cross the red line point **up**, toward the business rules.
 `DatabaseAccess` knows the business rules' interface. The business rules know nothing about it.
@@ -83,25 +83,26 @@ layout: default
 
 # The Plugin Architecture
 
-<img src="/plugin-architecture.png" style="max-height: 260px; margin: 0 auto; display: block;" />
+<img :src="'/plugin-architecture.png'" style="max-height: 260px; margin: 0 auto; display: block;" />
 
 The database and the GUI **plug in** to the business rules. Replace either one and the middle is not recompiled.
 
 ---
 layout: two-cols
+layoutClass: gap-12
 ---
 
-# Crossing — the Easy Way
+# With the Flow
 
-<img src="/boundary-anatomy.png" style="max-height: 170px;" />
+<img :src="'/boundary-anatomy.png'" style="height: 170px; max-width: 100%; object-fit: contain;" />
 
 A low-level `Client` calls a high-level `Service`. The call and the dependency go the same way.
 
 ::right::
 
-# Crossing — Against the Flow
+# Against the Flow
 
-<img src="/boundary-against-flow.png" style="max-height: 170px;" />
+<img :src="'/boundary-against-flow.png'" style="height: 170px; max-width: 100%; object-fit: contain;" />
 
 A high-level `Client` calls a low-level `ServiceImpl` through an interface it owns. **This is the DIP.**
 
@@ -113,7 +114,7 @@ layout: default
 
 Level = distance from the inputs and outputs. `Translate` is the highest-level policy.
 
-<img src="/policy-encryption-dataflow.png" style="max-height: 200px; margin: 0 auto; display: block;" />
+<img :src="'/policy-encryption-dataflow.png'" style="max-height: 200px; margin: 0 auto; display: block;" />
 
 ```java
 // WRONG: high-level policy names low-level I/O
@@ -128,7 +129,7 @@ layout: default
 
 # Policy and Level — the Fix
 
-<img src="/policy-and-level.png" style="max-height: 300px; margin: 0 auto; display: block;" />
+<img :src="'/policy-and-level.png'" style="max-height: 300px; margin: 0 auto; display: block;" />
 
 `Encrypt` owns `CharReader` and `CharWriter`. The console classes implement them.
 A change to the console never touches the encryption.
@@ -154,7 +155,7 @@ layout: default
 
 # An Entity: Data + Rules, Nothing Else
 
-<img src="/business-rules-entities.png" style="max-height: 200px; margin: 0 auto; display: block;" />
+<img :src="'/business-rules-entities.png'" style="max-height: 200px; margin: 0 auto; display: block;" />
 
 ```java
 public class Loan {                       // no imports at all

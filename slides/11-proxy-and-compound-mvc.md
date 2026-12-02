@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 11 — Proxy & Compound Patterns (MVC)
+# 11. Proxy & Compound Patterns (MVC)
 
 ---
 layout: default

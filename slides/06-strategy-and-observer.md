@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Session 6 — Strategy & Observer
+# 6. Strategy & Observer
 
 ---
 layout: default
