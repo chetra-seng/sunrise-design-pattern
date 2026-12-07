@@ -169,16 +169,9 @@ layout: default
 
 # Your First Sequence Diagram
 
-Neither book draws one, so we draw it from the exercise code. When `Main` runs:
+Neither book draws one, so here is ours, from the exercise code: what happens when `Main` runs.
 
-| # | From | To | Call |
-|---|---|---|---|
-| 1 | `Main` | `ConsoleReportWriter` | `new ConsoleReportWriter()` |
-| 2 | `Main` | `ReportService` | `new ReportService(writer)` |
-| 3 | `Main` | `ReportService` | `generate()` |
-| 4 | `ReportService` | `ConsoleReportWriter` | `write(report)` |
-
-Objects across the top, a line down from each, the calls as arrows going **down** in this order.
+<img :src="'/report-sequence-diagram.png'" style="max-height: 340px; margin: 0 auto;" />
 
 > Which object calls `write()`? Which object decides *which* writer gets used?
 

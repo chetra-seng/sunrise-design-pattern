@@ -69,7 +69,7 @@ Shows *messages between objects at runtime*: the actual method calls, in time or
 
 > In a sequence diagram, each object gets a box across the top with a vertical line running down from it (its lifeline). Horizontal arrows between lifelines are method calls, labeled with the method name. Time flows downward. We read it like a script: each arrow is one line of code executing.
 
-Neither book draws a sequence diagram, so you will draw your first one yourself, from the code in this session's exercise. When `Main` runs, these calls happen, in this order:
+Neither book draws a sequence diagram, so here is one drawn for this course, from the code in this session's exercise. When `Main` runs, these calls happen, in this order:
 
 | # | From | To | Call |
 |---|---|---|---|
@@ -78,9 +78,11 @@ Neither book draws a sequence diagram, so you will draw your first one yourself,
 | 3 | `Main` | `ReportService` | `generate()` |
 | 4 | `ReportService` | `ConsoleReportWriter` | `write(report)` |
 
-To draw it, put `Main`, `ReportService` and `ConsoleReportWriter` in a row across the top and draw a line down from each one. Then draw the four calls as arrows between the lines, each one lower than the one before, labeled with the call.
+![Sequence diagram for running Main: Main, ReportService and ConsoleReportWriter across the top, and four calls going down the page: new ConsoleReportWriter(), new ReportService(writer), generate(), write(report)](./assets/report-sequence-diagram.png)
 
-> **Pause.** Draw it now, on paper, and keep it: you will need it in the exercise. Which object calls `write()`? Which object decides *which* writer gets used?
+Read it from top to bottom. Each object has a box across the top and a dashed line running down from it (its lifeline). The grey bars show when an object is busy running a method: `write(report)` starts while `generate()` is still running, because `generate()` is the method that calls it.
+
+> **Pause.** Copy the diagram onto paper and keep it: you will need it in the exercise. Which object calls `write()`? Which object decides *which* writer gets used?
 
 ### Dependency diagram (component level)
 
