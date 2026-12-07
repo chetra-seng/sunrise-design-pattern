@@ -108,17 +108,17 @@ The key rule (stated twice because it matters):
 
 The component that contains the business rules — the `Interactor` — should be the most protected. The view renderers (web page, print formatter) are the least protected; they change the most often. So:
 
-![The component dependency arrows are unidirectional — all pointing toward the Interactor](./assets/ocp-unidirectional-components.png)
+![The component graph: Views point at Presenters, Presenters at the Controller, and the Controller and the Database at the Interactor](./assets/ocp-unidirectional-components.png)
 
-All arrows point *toward* the Interactor. A change in the View does not ripple up to the Interactor.
+Every arrow is one-way, and every chain of arrows ends at the Interactor: Views → Presenters → Controller → Interactor, and Database → Interactor. Nothing points out of the Interactor, so a change in the View does not ripple up to it.
 
-A financial report system makes the OCP concrete: the business logic calculates the report. The UI renders it on screen. The printer formats it for paper. If the UI and printer both depend on the financial calculator, then a change to the UI or printer can force us to reopen the financial calculator. OCP says: make the calculator independent of both — the UI and printer depend on the calculator's interfaces, not the other way around.
+A financial report system makes the OCP concrete: the business logic calculates the report. The UI renders it on screen. The printer formats it for paper. If the financial calculator depended on the UI and the printer, then a change to the UI or printer could force us to reopen the financial calculator. OCP says: make the calculator independent of both — the UI and printer depend on the calculator's interfaces, not the other way around.
 
 Here is the same system drawn two ways. First, applying the SRP: one responsibility calculates the reportable data, two others present it.
 
 ![Applying the SRP: financial data flows into one analyzer, whose report data feeds a web reporter and a print reporter](./assets/ocp-applying-srp.png)
 
-Then the classes, grouped into components. Read the arrows: every arrow that crosses a double line points **toward** the Interactor.
+Then the classes, grouped into components. Read the arrows: each double line is crossed in **one direction only**. Not every arrow lands on the Interactor (the Presenters point at the Controller, the Views at the Presenters), but keep following any arrow and you always end up there.
 
 ![The classes partitioned into components: Controller, Interactor, Database, Presenters and Views](./assets/ocp-classes-and-components.png)
 
@@ -126,7 +126,7 @@ This is the OCP at the architectural level: separate things by how/why/when they
 
 > **Pause.** Why is it good for the financial calculator to be "insulated" from changes in the UI? What test would break if the calculator imported the UI code?
 
-> **Pause.** In the current SimUDuck design, if you add a new `FlyBehavior` (`FlyWithRocketBooster`), which classes must change? Does the `Duck` class change? Does any existing `FlyBehavior` change? What does your answer tell you about whether `Duck` conforms to the OCP?
+> **Pause.** In the current SimUDuck design, if you add a new `FlyBehavior` (`FlyRocketPowered`), which classes must change? Does the `Duck` class change? Does any existing `FlyBehavior` change? What does your answer tell you about whether `Duck` conforms to the OCP?
 
 ---
 

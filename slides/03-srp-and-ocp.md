@@ -194,7 +194,15 @@ layout: default
 
 > If component **A** must be protected from **B**, then **B depends on A**.
 
-The **Interactor** (business rules) is protected from Presenters, Views, Controller, and Database — because all arrows point *toward* it.
+The **Interactor** (business rules) is protected from Presenters, Views, Controller, and Database — every chain of arrows *ends* at it, and none leaves it.
+
+---
+layout: default
+---
+
+# Pause — Discuss
+
+> In the current SimUDuck design, if you add a new `FlyBehavior` (`FlyRocketPowered`), which classes must change? Does the `Duck` class change? Does any existing `FlyBehavior` change? What does your answer tell you about whether `Duck` conforms to the OCP?
 
 ---
 layout: default
@@ -218,17 +226,9 @@ model.setFlyBehavior(new FlyRocketPowered());   // plugged in at runtime
 model.performFly();
 ```
 
-Files changed: **none**. `Duck`, `MallardDuck`, `FlyWithWings`, `FlyNoWay` are untouched.
+Existing classes changed: **none**. `Duck`, `MallardDuck`, `FlyWithWings`, `FlyNoWay` are untouched; the only new line is the one that plugs the rocket in.
 
 `Duck` is **open** for extension (new behaviors) and **closed** for modification.
-
----
-layout: default
----
-
-# Pause — Discuss
-
-> In the current SimUDuck design, if you add a new `FlyBehavior` (`FlyWithRocketBooster`), which classes must change? Does the `Duck` class change? Does any existing `FlyBehavior` change? What does your answer tell you about whether `Duck` conforms to the OCP?
 
 ---
 layout: two-cols
