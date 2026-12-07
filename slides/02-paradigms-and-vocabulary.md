@@ -136,13 +136,14 @@ layout: default
 
 # Key UML Notation
 
-| Symbol | Meaning |
-|---|---|
-| Open triangle (△) | Inheritance / implements |
-| Solid arrow (→) | Association / "uses" |
-| Dashed arrow (- -▷) | Dependency — appears in code as `import` |
-| `<<interface>>` | Marks an interface type |
-| `-` / `+` prefix | Private / public member |
+| Symbol | Meaning | In Java |
+|---|---|---|
+| Solid line, open arrowhead `──>` | Association / HAS-A | a field |
+| Dashed line, open arrowhead `- ->` | Dependency / "uses" | a parameter, local variable or return type |
+| Solid line, hollow triangle `──▷` | Inheritance / IS-A | `extends` |
+| Dashed line, hollow triangle `- -▷` | Implements | `implements` |
+| `<<interface>>` | Marks an interface type | `interface` |
+| `-` / `+` prefix | Private / public member | `private` / `public` |
 
 ---
 layout: default
@@ -153,7 +154,7 @@ layout: default
 **Sequence diagram** — *who talks to whom, in what order*
 - Objects across the top, time runs **down** the page
 - Each arrow is a message (a method call) from one object to another
-- Use it to explain one scenario: "what happens when the user clicks Play?"
+- Use it to explain one scenario: "what happens when `Main` runs?"
 
 **Dependency diagram** — *who knows about whom*
 - Boxes are classes or components
@@ -163,30 +164,23 @@ layout: default
 A class diagram shows structure. A sequence diagram shows one run. A dependency diagram shows what a change will cost.
 
 ---
-layout: image
-image: /mvc-relationships.png
-backgroundSize: contain
----
-
-<!-- Read it only as a sequence: follow the numbers 1 to 5. Who sends, to whom, in what order. What View/Controller/Model are comes in session 11. -->
-
----
 layout: default
 ---
 
-# Reading a Sequence
+# Your First Sequence Diagram
 
-Follow the numbers on the previous picture, 1 to 5:
+Neither book draws one, so we draw it from the exercise code. When `Main` runs:
 
-1. The user did something → the **View** tells the **Controller**
-2. The Controller tells the **Model**: change your state
-3. The Controller may tell the View: change your display
-4. The Model tells the View: I've changed
-5. The View asks the Model for the state it needs
+| # | From | To | Call |
+|---|---|---|---|
+| 1 | `Main` | `ConsoleReportWriter` | `new ConsoleReportWriter()` |
+| 2 | `Main` | `ReportService` | `new ReportService(writer)` |
+| 3 | `Main` | `ReportService` | `generate()` |
+| 4 | `ReportService` | `ConsoleReportWriter` | `write(report)` |
 
-That is all a sequence diagram says: **who** sends a message, **to whom**, **in what order**.
+Objects across the top, a line down from each, the calls as arrows going **down** in this order.
 
-> Which object never starts a conversation with the Controller?
+> Which object calls `write()`? Which object decides *which* writer gets used?
 
 ---
 layout: default
@@ -301,7 +295,7 @@ layout: default
 Starting design: `Main → ReportService → ConsoleReportWriter`  
 All source-code dependencies follow the flow of control.
 
-**Step 1** (~5 min): sketch the dependency diagram on paper. Mark flow of control.
+**Step 1** (~5 min): sketch the class diagram on paper, next to your sequence diagram (that's the flow of control).
 
 **Step 2** (~15 min): `ReportWriter.java` is already declared — read it. Follow the TODOs in `ReportService.java` so it depends on the interface, not on `ConsoleReportWriter`.
 
@@ -315,7 +309,7 @@ Expenses: $8,200
 Net: $4,200
 ```
 
-**Step 3** (~5 min): redraw the diagram. Where do the arrows now point relative to flow of control?
+**Step 3** (~5 min): redraw both diagrams. Which one changed? Where do the class-diagram arrows now point relative to flow of control?
 
 ---
 layout: default

@@ -52,27 +52,35 @@ Shows *types* and their relationships at compile time.
 ![SimUDuck class diagram — interface, concrete class, and implementation relationships](./assets/simuduck-class-diagram.png)
 
 Key notations:
-- **Solid arrow** (→): association / "uses"
-- **Dashed arrow** (--▷): dependency / "depends on" — appears in code as an `import` or parameter type
-- **Open triangle** (△): inheritance / implements
+- **Solid line, open arrowhead** (`──>`): association / HAS-A. The class keeps the other one in a field, the way `Duck` keeps a `FlyBehavior`.
+- **Dashed line, open arrowhead** (`- ->`): dependency / "uses". The class only mentions the other one as a parameter, a local variable or a return type.
+- **Solid line, hollow triangle** (`──▷`): inheritance / IS-A. In Java: `extends`.
+- **Dashed line, hollow triangle** (`- -▷`): implements. In Java: `implements`.
 - **`<<interface>>`**: marks an interface type
 - **`-` / `+`** prefix: private / public member
+
+Every arrow points from the class that mentions the other one to the class it mentions. That direction is the compile-time dependency.
 
 > **Pause.** Look at the SimUDuck class diagram above. Count the arrows: how many are "implements" triangles, how many are "uses" dashed arrows, and how many are "HAS-A" associations? What does each arrow tell you about compile-time dependency?
 
 ### Sequence diagram
 
-Shows *messages between objects at runtime* — the actual method calls in time order (top = earlier).
+Shows *messages between objects at runtime*: the actual method calls, in time order, for **one scenario**.
 
-> In a sequence diagram, vertical lines (called lifelines) represent objects. Horizontal arrows between them show method calls, labeled with the method name. Time flows downward. We read it like a script: each arrow is one line of code executing.
+> In a sequence diagram, each object gets a box across the top with a vertical line running down from it (its lifeline). Horizontal arrows between lifelines are method calls, labeled with the method name. Time flows downward. We read it like a script: each arrow is one line of code executing.
 
-The books do not draw formal sequence diagrams, but *Head First Design Patterns* has a picture that does the same job. It shows three objects and five numbered messages between them. Follow the numbers, 1 to 5:
+Neither book draws a sequence diagram, so you will draw your first one yourself, from the code in this session's exercise. When `Main` runs, these calls happen, in this order:
 
-![Three objects (View, Controller, Model) and the numbered messages between them: the user did something, change your state, change your display, I've changed, I need your state information](./assets/mvc-relationships.png)
+| # | From | To | Call |
+|---|---|---|---|
+| 1 | `Main` | `ConsoleReportWriter` | `new ConsoleReportWriter()` |
+| 2 | `Main` | `ReportService` | `new ReportService(writer)` |
+| 3 | `Main` | `ReportService` | `generate()` |
+| 4 | `ReportService` | `ConsoleReportWriter` | `write(report)` |
 
-Do not worry yet about what a View, a Controller or a Model *is* — that is session 11. For now, read it only as a sequence: **who** sends a message, **to whom**, and **in what order**. A formal UML sequence diagram carries exactly this information; it just lines the objects up across the top and lets time run down the page.
+To draw it, put `Main`, `ReportService` and `ConsoleReportWriter` in a row across the top and draw a line down from each one. Then draw the four calls as arrows between the lines, each one lower than the one before, labeled with the call.
 
-> **Pause.** Cover the picture and say the five messages aloud, in order. Which object never starts a conversation with the Controller?
+> **Pause.** Draw it now, on paper, and keep it: you will need it in the exercise. Which object calls `write()`? Which object decides *which* writer gets used?
 
 ### Dependency diagram (component level)
 
@@ -163,7 +171,7 @@ Open this exercise project in IntelliJ. The starting program is a three-layer re
 
 ### Step 1 — sketch the dependency diagram (~5 min)
 
-On paper (or in a text file), draw a class diagram showing the three classes and their current dependency arrows. Mark the flow-of-control direction alongside.
+On paper (or in a text file), draw a class diagram showing the three classes and their current dependency arrows. Put it next to the sequence diagram you drew in the Pause above: that drawing is your flow of control.
 
 ### Step 2 — introduce the abstraction (~15 min)
 
@@ -177,9 +185,9 @@ Expenses: $8,200
 Net: $4,200
 ```
 
-### Step 3 — redraw the diagram (~5 min)
+### Step 3 — redraw both diagrams (~5 min)
 
-Redraw the dependency diagram after your change. Where do the arrows now point relative to the flow of control?
+Redraw the class diagram and the sequence diagram after your change. Which one changed, and which one stayed the same? Where do the class-diagram arrows now point relative to the flow of control?
 
 ---
 
