@@ -21,9 +21,9 @@ You get the Java exercise for each session as a ZIP in class.
 |---|---|---|---|---|
 | 1 | [`session-01-why-design`](sessions/session-01-why-design/lecture.md) | Why design matters; SimUDuck | Encapsulate what varies; composition over inheritance | `DuckSimulator` |
 | 2 | [`session-02-paradigms-and-vocabulary`](sessions/session-02-paradigms-and-vocabulary/lecture.md) | Three paradigms; UML; dependency vs. flow of control | Structured / OO / Functional | `Main` |
-| 3 | [`session-03-srp-and-ocp`](sessions/session-03-srp-and-ocp/lecture.md) | Employee and its three actors; the financial report | **SRP** · **OCP** | `Main` |
-| 4 | [`session-04-lsp-and-isp`](sessions/session-04-lsp-and-isp/lecture.md) | Square/Rectangle; the fat interface | **LSP** · **ISP** | `Main` |
-| 5 | [`session-05-dip-and-solid`](sessions/session-05-dip-and-solid/lecture.md) | Volatile vs. stable; Abstract Factory; SOLID together | **DIP** · SOLID synthesis | `Main` |
+| 3 | [`session-03-srp-and-ocp`](sessions/session-03-srp-and-ocp/lecture.md) | What SOLID means; Employee and its three groups of people; the financial report | **S**ingle Responsibility · **O**pen-Closed | `Main` |
+| 4 | [`session-04-lsp-and-isp`](sessions/session-04-lsp-and-isp/lecture.md) | Square/Rectangle; the fat interface | **L**iskov Substitution · **I**nterface Segregation | `Main` |
+| 5 | [`session-05-dip-and-solid`](sessions/session-05-dip-and-solid/lecture.md) | Stable vs. volatile; Abstract Factory; all five SOLID principles together | **D**ependency Inversion · SOLID together | `Main` |
 | 6 | [`session-06-strategy-and-observer`](sessions/session-06-strategy-and-observer/lecture.md) | Ducks again; Weather Station; push vs. pull | **Strategy** · **Observer** | `MiniDuckSimulator`, `WeatherStation` |
 | 7 | [`session-07-decorator-and-factory`](sessions/session-07-decorator-and-factory/lecture.md) | Starbuzz Coffee; Pizza stores | **Decorator** · **Simple Factory** · **Factory Method** · **Abstract Factory** | `StarbuzzCoffee`, `PizzaTestDrive` |
 | 8 | [`session-08-singleton-and-command`](sessions/session-08-singleton-and-command/lecture.md) | Chocolate Boiler; Remote Control | **Singleton** · **Command** | `RemoteLoader` |

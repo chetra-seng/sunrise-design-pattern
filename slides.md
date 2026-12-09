@@ -11,9 +11,9 @@ info: |
 
   Session 1: Why Design? Why Patterns?
   Session 2: Programming Paradigms & Design Vocabulary
-  Session 3: SRP & OCP
-  Session 4: LSP & ISP
-  Session 5: DIP & SOLID in Practice
+  Session 3: Single Responsibility & Open-Closed (the S and O in SOLID)
+  Session 4: Liskov Substitution & Interface Segregation (the L and I in SOLID)
+  Session 5: Dependency Inversion (the D in SOLID) & SOLID in Practice
   Session 6: Strategy & Observer
   Session 7: Decorator & the Factory Family
   Session 8: Singleton & Command

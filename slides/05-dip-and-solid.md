@@ -2,7 +2,9 @@
 layout: section
 ---
 
-# 5. DIP & SOLID in Practice
+# 5. Dependency Inversion & SOLID in Practice
+
+The **D** in SOLID — and all five together
 
 ---
 layout: default
@@ -12,24 +14,85 @@ layout: default
 
 <v-click>
 
-- State the DIP: source dependencies refer only to **abstractions**
+- Say what the **D** in SOLID stands for, and name **all five** principles
 
 </v-click>
 <v-click>
 
-- Distinguish **volatile** from **stable** concretions
+- State the Dependency Inversion Principle: business code names only **interfaces**
 
 </v-click>
 <v-click>
 
-- Apply **Abstract Factory** to confine DIP violations to `main`
+- Tell **stable** (rarely changes) from **volatile** (changes often)
 
 </v-click>
 <v-click>
 
-- Identify all **five SOLID principles** working together in one service
+- Use **Abstract Factory** to keep `new ConcreteClass()` out of business code
 
 </v-click>
+<v-click>
+
+- See all **five SOLID principles** working together in one service
+
+</v-click>
+
+---
+layout: default
+---
+
+# The Five SOLID Principles
+
+| Letter | Full name | Plain words |
+|---|---|---|
+| S | Single Responsibility | A class serves one group of people |
+| O | Open-Closed | Add behavior by adding code, not editing it |
+| L | Liskov Substitution | A child class works wherever its parent does |
+| I | Interface Segregation | Don't depend on methods you don't use |
+| **D** | **Dependency Inversion** | Business code doesn't depend on details |
+
+This lesson: the last one, in bold. Books shorten it to **DIP**.
+
+---
+layout: default
+---
+
+# Words We Need First
+
+**Depends on** — A's code names B (`import`, a variable type, `new B()`). If B changes, A may have to change.
+
+**Concrete class** — a normal class you create with `new`: `MySqlOrderRepo`.  
+**Abstraction** — an `interface` or `abstract class`: says *what*, not *how*: `OrderRepository`.
+
+**High-level** — the business rules ("confirm each order by email").  
+**Low-level** — the details: which database, which mail server, which screen.
+
+**Stable** — rarely changes. **Volatile** — changes often.
+
+---
+layout: default
+---
+
+# D — The Idea in Plain Words
+
+Business code should **not name the details** it uses. It talks to interfaces; the details implement them.
+
+1. High-level code should not depend on low-level code. **Both depend on abstractions.**
+2. Abstractions should not depend on details. **Details depend on abstractions.**
+
+<br>
+
+A recipe says "use butter" — not "use Anchor Butter from aisle 5".  
+Your business code says "use a payment gateway" — not "use Stripe".
+
+---
+layout: default
+---
+
+# Pause — Discuss
+
+> Look at this one import: `import com.stripe.Stripe;` at the top of your business logic class. Which of the two rules does it break, and why?
 
 ---
 layout: statement
@@ -38,40 +101,40 @@ layout: statement
 > "The most flexible systems are those in which source-code dependencies  
 > refer only to abstractions, not to concretions."
 >
-> — Robert C. Martin, *Clean Architecture*
+> — Robert C. Martin, *Clean Architecture* ("concretions" = concrete classes)
 
 ---
 layout: default
 ---
 
-# Volatile vs. Stable Concretions
+# Volatile vs. Stable
 
-`java.lang.String` is concrete. We depend on it everywhere. That's fine — it's **extremely stable**.
+`java.lang.String` is concrete. We use it everywhere. That's fine — it's **extremely stable**.
 
-**Volatile** = under active development: your own `MySqlOrderRepo`, the `PDFGenerator` your colleague is still redesigning.
+**Volatile** = still being worked on: your own `MySqlOrderRepo`, the `PDFReportGenerator` your colleague is still redesigning.
 
-Rule: **never name a volatile concrete class in business-rule code**.
+Rule: **never name a volatile concrete class in business code**.
 
-The four DIP coding rules:
-1. Don't **refer to** volatile concrete classes
-2. Don't **derive from** volatile concrete classes
-3. Don't **override** concrete functions
+The four coding rules:
+1. Don't **refer to** volatile concrete classes — use interfaces
+2. Don't **extend** volatile concrete classes
+3. Don't **override** concrete methods — make them abstract in an interface
 4. Never **mention the name** of anything concrete and volatile
 
 ---
 layout: default
 ---
 
-# Stable Abstractions
+# Why Interfaces Are the Stable Thing
 
-Every change to an interface forces a change to its implementations.
-A change to an implementation usually does **not** force a change to the interface.
+Change an interface → every class that implements it must change.  
+Change one implementing class → the interface usually does **not** change.
 
-So interfaces are **less volatile** than implementations.
+So interfaces change **less often** than the classes behind them.
 
-Good designers work to keep interfaces still, and add behavior by adding implementations.
+Good designers keep interfaces still, and add behavior by adding new implementations.
 
-That is why the rule is "depend on abstractions": you are choosing to depend on the thing that moves least.
+"Depend on abstractions" = choose to depend on the thing that moves least.
 
 ---
 layout: default
@@ -79,13 +142,13 @@ layout: default
 
 # Pause — Discuss
 
-> In your last project, name two concrete classes that changed more than once in the last month. For each, identify every class that imports it. How many classes would have to be recompiled (and retested) each time it changed?
+> In your last project, name two concrete classes that changed more than once in a month. For each, find every class that imports it. How many classes had to be rebuilt (and retested) each time it changed?
 
 ---
 layout: default
 ---
 
-# The Violation in Java
+# The Break in Java
 
 ```java
 public class OrderProcessor {
@@ -101,9 +164,9 @@ public class OrderProcessor {
 
 What it costs:
 
-- You cannot test `process()` without a database and a mail server
+- You can't test `process()` without a real database and mail server
 - Switching to PostgreSQL means editing the **business rule**
-- Every change inside `MySqlOrderRepo` recompiles `OrderProcessor`
+- Every change inside `MySqlOrderRepo` forces `OrderProcessor` to be rebuilt
 
 The business rule depends on the details. We want the opposite.
 
@@ -111,56 +174,21 @@ The business rule depends on the details. We want the opposite.
 layout: default
 ---
 
-# Abstract Factory — Confine the `new`
+# Abstract Factory — Keep `new` in One Place
 
 <img :src="'/dip-abstract-factory.png'" style="max-height: 240px; margin: 0 auto;" />
 
-`Application` imports only `Service` (interface) and `ServiceFactory` (interface).  
-`ServiceFactoryImpl` holds the `new ConcreteImpl()` — on the concrete side of the boundary.
+`Application` imports only `Service` and `ServiceFactory` — both interfaces.  
+`ServiceFactoryImpl` is the one place that says `new ConcreteImpl()` — below the line.
 
-Curved line = architectural boundary. Source dependencies cross it **toward abstractions**. Flow of control crosses it the **other way**.
-
----
-layout: default
----
-
-# Pause — Discuss
-
-> Look at this one import: `import com.stripe.Stripe;` at the top of your business logic class. How many of the two DIP rules does this violate, and why?
+Curved line = **architectural boundary**. Dependency arrows cross it **upward**, toward the interfaces.  
+Calls at runtime cross it **downward**. That flip is the **inversion**.
 
 ---
 layout: default
 ---
 
-# DB and UI Depend on Business Rules
-
-<img :src="'/dip-db-ui-depend-on-business-rules.png'" style="max-height: 240px; margin: 0 auto;" />
-
-Business rules name neither the database nor the UI.  
-DB and UI are **plugins** to the business rules — swappable without touching the core.
-
----
-layout: default
----
-
-# All Five SOLID Principles Together
-
-| Class | Kind | Principle on show |
-|---|---|---|
-| `OrderProcessor` | business rule | **SRP** — one actor; **DIP** — names only interfaces |
-| `OrderRepository` | interface | **ISP** — one method, `findById` |
-| `Mailer` | interface | **ISP** — one method |
-| `MySqlOrderRepo`, `SmtpMailer` | concrete | **LSP** — substitutable for their interface |
-| `AppFactory` | interface | **OCP** — new wiring without editing old code |
-| `AppFactoryImpl` | concrete | **DIP** — the only class that says `new MySqlOrderRepo()` |
-
-**SRP** — separate actors. **OCP** — open factory, closed processor. **LSP** — swap implementations. **ISP** — small interfaces. **DIP** — name only abstractions.
-
----
-layout: default
----
-
-# The Business Rule Names No Concrete Class
+# The Fix — Business Rule Names No Concrete Class
 
 ```java
 public class OrderProcessor {
@@ -189,7 +217,7 @@ public class AppFactoryImpl implements AppFactory {   // the only place with "ne
 layout: default
 ---
 
-# Main — The Composition Root
+# Main — Where Everything Is Created
 
 ```java
 public class Main {
@@ -201,10 +229,21 @@ public class Main {
 }
 ```
 
-`Main` is allowed to know concrete classes. That is its whole job.
+`Main` is allowed to know concrete classes. That is its whole job. (Also called the **composition root**.)
 
-Everything above `Main` in the design speaks only in interfaces.
+Everything else talks only in interfaces.
 Swap `AppFactoryImpl` for a `TestFactoryImpl` and the same business rule runs against fakes.
+
+---
+layout: default
+---
+
+# Database and Screens Depend on Business Rules
+
+<img :src="'/dip-db-ui-depend-on-business-rules.png'" style="max-height: 240px; margin: 0 auto;" />
+
+Business rules name neither the database nor the user interface (the screens).  
+Both are **plugins** to the business rules — swappable without touching the core.
 
 ---
 layout: default
@@ -212,7 +251,82 @@ layout: default
 
 # Pause — Discuss
 
-> Take the processOrder() function from session 1. Name which SOLID principle each of its four violations breaks.
+> Session 2 showed dependency inversion with a tiny two-class example (`ReportService` → `ReportWriter` interface). How is Abstract Factory a bigger version of that idea? What does the factory add that the simple interface didn't?
+
+---
+layout: default
+---
+
+# All Five SOLID Principles Together
+
+| Class | Kind | Principle on show |
+|---|---|---|
+| `OrderProcessor` | business rule | **S** — serves one group; **D** — names only interfaces |
+| `OrderRepository` | interface | **I** — one method, `findById` |
+| `Mailer` | interface | **I** — one method |
+| `MySqlOrderRepo`, `SmtpMailer` | concrete | **L** — can be swapped in for their interface |
+| `AppFactory` | interface | **O** — new wiring without editing old code |
+| `AppFactoryImpl` | concrete | **D** — the only class that says `new MySqlOrderRepo()` |
+
+**S** Single Responsibility · **O** Open-Closed · **L** Liskov Substitution · **I** Interface Segregation · **D** Dependency Inversion
+
+---
+layout: default
+---
+
+# A Smaller Example — Cambodian Banking
+
+```java
+// I: the calculator needs one thing from a loan type, so the interface has one method
+public interface LoanType {
+    double annualRate();
+}
+
+// O: a new loan type is a new class. LoanCalculator never changes.
+// L: either one can be swapped in wherever a LoanType is expected.
+public class PersonalLoan implements LoanType {
+    public double annualRate() { return 0.12; }
+}
+public class MortgageLoan implements LoanType {
+    public double annualRate() { return 0.045; }
+}
+
+// S: one reason to change — the loan calculation rule
+// D: depends on LoanType (interface), never on PersonalLoan (concrete)
+public class LoanCalculator {
+    public double monthlyPayment(double principal, LoanType type, int months) {
+        double r = type.annualRate() / 12;
+        return principal * r / (1 - Math.pow(1 + r, -months));
+    }
+}
+```
+
+$10,000 personal loan over 24 months → about **$470.73** a month.
+
+---
+layout: default
+---
+
+# SOLID as a Team — Break One, Break Others
+
+| Break this… | …and you get |
+|---|---|
+| S — Single Responsibility | A change for one group breaks another; merge conflicts |
+| O — Open-Closed | Every new feature means editing working classes |
+| L — Liskov Substitution | Callers need `instanceof` checks |
+| I — Interface Segregation | Classes rebuilt when unused methods change |
+| D — Dependency Inversion | Can't test without the database; can't swap parts |
+
+**Your tests give it away**: need a running database to test a business rule? **D** is broken.  
+Ten files to add a payment method? **O** is broken. Need `instanceof`? **L** is broken.
+
+---
+layout: default
+---
+
+# Pause — Discuss
+
+> Go back to `processOrder()` from session 1: the tax hard-coded for New York, `new StripeAPI("key_123")`, and `System.out.println`. For each problem, which SOLID letter does it break?
 
 ---
 layout: section
@@ -220,22 +334,22 @@ layout: section
 
 # Exercise
 
-## Wire it all together with DIP
+## Wire it all together with Dependency Inversion
 
 ---
 layout: default
 ---
 
-# Exercise — DIP All-Five Kata
+# Exercise — All Five in One Service
 
 `MySqlOrderRepo.java` and `SmtpMailer.java` are provided.  
 `OrderProcessor.java` is an empty shell. The project does **not compile** until Step 3 is done.
 
 **Step 1** (~15 min): fill in `OrderRepository.java` and `Mailer.java` (interfaces).
 
-**Step 2** (~10 min): refactor `OrderProcessor` to take interface types in its constructor. Zero concrete imports.
+**Step 2** (~10 min): change `OrderProcessor` to take interface types in its constructor. Zero concrete class names.
 
-**Step 3** (~10 min): fill in `AppFactory.java` (interface) and `AppFactoryImpl.java` (concrete, wires everything). `Main.java` is provided — don't change it.
+**Step 3** (~10 min): fill in `AppFactory.java` (interface) and `AppFactoryImpl.java` (class that creates everything). `Main.java` is provided — don't change it.
 
 Press ▶ next to `main` in `Main.java` in IntelliJ. Expected output:
 ```
@@ -253,7 +367,7 @@ layout: default
 
 # Recap
 
-- **DIP**: source dependencies → abstractions only. **Volatility** is the criterion — stable things (stdlib) are fine concrete.
-- **Abstract Factory** isolates `new ConcreteType()` in `main`; the rest stays abstract.
-- The curved architectural boundary: source dependencies cross toward abstractions; control flow crosses the other way — that is the inversion.
-- All five SOLID principles cooperate: SRP separates actors; OCP/DIP shield high-level policy; LSP ensures substitutability; ISP prevents fat coupling.
+- **D — Dependency Inversion**: business code names only interfaces. **Volatility** decides — stable things like `String` are fine to use directly.
+- **Abstract Factory** puts `new ConcreteClass()` in one factory; `main` creates the factory.
+- The boundary: dependency arrows point toward interfaces; runtime calls go the other way — that is the inversion.
+- All five work together: **S** separates groups of people; **O** and **D** shield business rules; **L** keeps swaps safe; **I** keeps interfaces small.
