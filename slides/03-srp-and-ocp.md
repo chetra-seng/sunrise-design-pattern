@@ -2,7 +2,9 @@
 layout: section
 ---
 
-# 3. SRP & OCP
+# 3. Single Responsibility & Open-Closed
+
+The **S** and the **O** in SOLID
 
 ---
 layout: default
@@ -12,24 +14,67 @@ layout: default
 
 <v-click>
 
-- State the SRP accurately: **one actor**, not "one thing"
+- Say what **SOLID** stands for, and what **S** and **O** mean
 
 </v-click>
 <v-click>
 
-- Identify SRP violations by **accidental duplication** and **merge** symptoms
+- State the Single Responsibility Principle correctly: **one group of people**, not "one thing"
 
 </v-click>
 <v-click>
 
-- Split a god-class into **separate classes per actor**
+- Spot a class that breaks it by **accidental duplication** and **merge** symptoms
 
 </v-click>
 <v-click>
 
-- State the OCP and explain how **dependency direction protects** high-level policy
+- Split a "god class" into **one class per group of people**
 
 </v-click>
+<v-click>
+
+- State the Open-Closed Principle and explain how **arrow direction protects** important code
+
+</v-click>
+
+---
+layout: default
+---
+
+# Start Here — What Is SOLID?
+
+A **design principle** = a rule of thumb for arranging code so it stays easy to change.
+
+Robert C. Martin ("Uncle Bob") collected five. Their first letters spell **SOLID**.
+
+| Letter | Full name | Plain words |
+|---|---|---|
+| **S** | **Single Responsibility** | A class serves one group of people |
+| **O** | **Open-Closed** | Add behavior by adding code, not editing it |
+| L | Liskov Substitution | A child class works wherever its parent does |
+| I | Interface Segregation | Don't depend on methods you don't use |
+| D | Dependency Inversion | Business code doesn't depend on details |
+
+Books shorten them to **SRP** and **OCP**. We'll mostly write them in full.
+
+---
+layout: default
+---
+
+# Two Words First
+
+**Module** — a source file. In Java, usually one class.
+
+**Actor** — a *group of people* who want the program changed for the same reason.
+
+- The accounting team → one actor
+- The Human Resources team → another actor
+- The database team → a third actor
+
+<br>
+
+> **Pause.** Guess: what does "single responsibility" mean? Write it down.
 
 ---
 layout: statement
@@ -43,17 +88,16 @@ layout: statement
 layout: default
 ---
 
-# SRP — What It Actually Says
+# S — What It Actually Says
 
 It does **not** say "a class should do only one thing". That rule is for functions.
 
-It says: a module should have **one reason to change** — and reasons to change are **people**.
+It says: only **one group of people** should be able to ask you to change a class.
 
-- An **actor** is a group of people who want the system to change in the same way
-- The CFO's staff, the COO's staff and the CTO's staff are three actors
-- When one class serves two actors, a change for one can break the other
+- When one class serves two groups, a change for one can break the other
 
-The question to ask of any class: *who would ask me to change this?* If the answer is two different groups, split it.
+The question to ask of any class: *who would ask me to change this?*  
+If the answer is two different groups, split it.
 
 ---
 layout: default
@@ -63,13 +107,13 @@ layout: default
 
 <img :src="'/srp-employee-class.png'" style="max-height: 140px; margin: 0 auto;" />
 
-One class. Three methods. **Three different actors.**
+One class. Three methods. **Three different groups of people.**
 
-| Method | Actor |
-|---|---|
-| `calculatePay()` | CFO / Accounting |
-| `reportHours()` | COO / HR |
-| `save()` | CTO / DBA team |
+| Method | Team | Their boss |
+|---|---|---|
+| `calculatePay()` | Accounting | CFO — Chief Financial Officer |
+| `reportHours()` | Human Resources | COO — Chief Operating Officer |
+| `save()` | Database team | CTO — Chief Technology Officer |
 
 ---
 layout: default
@@ -79,9 +123,9 @@ layout: default
 
 <img :src="'/srp-shared-algorithm.png'" style="max-height: 200px; margin: 0 auto;" />
 
-`calculatePay()` and `reportHours()` both call `regularHours()`.
+`calculatePay()` and `reportHours()` both call the shared helper `regularHours()`.
 
-CFO requests a tweak → developer changes `regularHours()` → tests pass for CFO → **HR's reports are now silently wrong**.
+Accounting asks for a tweak → developer changes `regularHours()` → accounting's tests pass → **Human Resources' reports are now silently wrong**.
 
 ---
 layout: default
@@ -95,13 +139,13 @@ layout: default
 layout: default
 ---
 
-# The Fix — Separate by Actor
+# The Fix — One Class per Group
 
 <img :src="'/srp-separated-classes.png'" style="max-height: 200px; margin: 0 auto;" />
 
-Three classes. Zero shared helpers. Methodless `EmployeeData` shared as data only.
+Three classes that don't know about each other. `EmployeeData` holds only data (fields, no methods).
 
-**Symptom 2 — Merges**: if two developers edit the same file for different actors, a merge is required. Separate files eliminate the collision.
+**Symptom 2 — Merges**: two teams editing the same file in the same week → Git needs a merge → risk of a hidden bug. Separate files, no collision.
 
 ---
 layout: default
@@ -110,7 +154,7 @@ layout: default
 # The Fix in Java
 
 ```java
-public class PayCalculator {              // answers to the CFO
+public class PayCalculator {              // serves accounting
     private EmployeeData data;
     public PayCalculator(EmployeeData data) { this.data = data; }
 
@@ -121,7 +165,7 @@ public class PayCalculator {              // answers to the CFO
     }
 }
 
-public class HourReporter {               // answers to the COO
+public class HourReporter {               // serves Human Resources
     private EmployeeData data;
     public HourReporter(EmployeeData data) { this.data = data; }
 
@@ -129,7 +173,7 @@ public class HourReporter {               // answers to the COO
 }
 ```
 
-A change for the CFO can no longer break the COO's report.
+A change for accounting can no longer break the Human Resources report.
 
 ---
 layout: default
@@ -137,7 +181,7 @@ layout: default
 
 # Pause — Discuss
 
-> The fix means three classes where there was one. A skeptic says "that's more complexity." How would you answer? Think about the bug scenario: does having three classes prevent the `regularHours` bug? Why?
+> The fix means three classes where there was one. A skeptic says "that's more complexity." How would you answer? Think about the bug story: does having three classes prevent the `regularHours()` bug? Why?
 
 ---
 layout: default
@@ -147,7 +191,7 @@ layout: default
 
 <img :src="'/srp-facade.png'" style="max-height: 260px; margin: 0 auto;" />
 
-`EmployeeFacade` holds almost no code. It creates the three classes and delegates to them.
+`EmployeeFacade` holds almost no code. It creates the three classes and passes each call to the right one. (Facade pattern: session 9.)
 
 ---
 layout: statement
@@ -162,21 +206,58 @@ layout: statement
 layout: default
 ---
 
-# OCP — The Financial Report Thought Experiment
+# O — What It Says
 
-System: scrollable web summary with negative numbers in red.  
-New requirement: same data as a **paginated black-and-white printed report**.
+**Open for extension** → you can *add* new behavior.
+
+**Closed for modification** → *without editing* code that already works.
+
+<br>
+
+How? Add a **new class** that plugs into an **interface** the old code already uses.  
+The old code only knows the interface, so it never changes.
+
+You did this in session 1: new flying behaviors, and `Duck` never changed.
+
+---
+layout: default
+---
+
+# The Financial Report Thought Experiment
+
+Program: financial summary on a web page, negative numbers in red.  
+New request: the same data as a **printed report** — black and white, split into pages.
 
 How much existing code must change?
 
-**Bad architecture**: calculation and presentation entangled → change almost everything.  
-**Good architecture**: responsibilities separated → change almost nothing.
+**Bad design**: calculations and web page tangled together → change almost everything.  
+**Good design**: calculating and displaying already separate → change almost nothing.
+
+Step 1 is the Single Responsibility Principle again: separate *calculating* from *displaying*.
 
 ---
 layout: image
 image: /ocp-applying-srp.png
 backgroundSize: contain
 ---
+
+---
+layout: default
+---
+
+# Step 2 — Choose Which Way the Arrows Point
+
+Arrow from A to B = *A knows about B*. If B changes, A may have to change.
+
+> If **A** must be protected from changes in **B**, then **B depends on A**.
+
+| Component | What it does here |
+|---|---|
+| **Interactor** | The business rules — the financial calculations. Most important. |
+| **Controller** | Receives the request, passes it to the Interactor |
+| **Presenter** | Prepares results for display (e.g. formats negative numbers) |
+| **View** | Shows the page — web or print |
+| **Database** | Stores and loads the data |
 
 ---
 layout: image
@@ -188,13 +269,13 @@ backgroundSize: contain
 layout: default
 ---
 
-# OCP — Dependency Direction Protects
+# Every Arrow Ends at the Interactor
 
 <img :src="'/ocp-unidirectional-components.png'" style="max-height: 230px; margin: 0 auto;" />
 
-> If component **A** must be protected from **B**, then **B depends on A**.
+View → Presenter → Controller → Interactor, and Database → Interactor.
 
-The **Interactor** (business rules) is protected from Presenters, Views, Controller, and Database — every chain of arrows *ends* at it, and none leaves it.
+**No arrow leaves the Interactor.** Changing the web page, printer or database can never force a change in the business rules.
 
 ---
 layout: default
@@ -202,13 +283,13 @@ layout: default
 
 # Pause — Discuss
 
-> In the current SimUDuck design, if you add a new `FlyBehavior` (`FlyRocketPowered`), which classes must change? Does the `Duck` class change? Does any existing `FlyBehavior` change? What does your answer tell you about whether `Duck` conforms to the OCP?
+> In the SimUDuck design from session 1, if you add a new flying behavior (`FlyRocketPowered`), which classes must change? Does the `Duck` class change? Does any existing `FlyBehavior` class change? What does your answer tell you about whether `Duck` follows the Open-Closed Principle?
 
 ---
 layout: default
 ---
 
-# OCP in Code — You Have Already Done It
+# Open-Closed in Code — You Have Already Done It
 
 Session 1's ducks. A new requirement: a rocket-powered duck.
 
@@ -234,19 +315,19 @@ Existing classes changed: **none**. `Duck`, `MallardDuck`, `FlyWithWings`, `FlyN
 layout: two-cols
 ---
 
-# SRP vs OCP — Two Sides of One Coin
+# S and O — Two Sides of One Coin
 
-**SRP** asks: *who can make me change?*
+**S — Single Responsibility** asks: *who can make me change?*
 
-Separate code so each class has exactly **one actor** who can legitimately request a change.
+Split code so each class has exactly **one group of people** who can ask for a change.
 
 ::right::
 
-**OCP** asks: *how do I add behavior without changing what works?*
+**O — Open-Closed** asks: *how do I add behavior without editing what works?*
 
-Organize dependencies so high-level policy is **shielded** from low-level volatility.
+Point the arrows so important code is **shielded** from code that changes often.
 
-Both are solved by the same mechanism: **abstractions that decouple actors from implementations**.
+Both use the same tool: **interfaces that keep parts from knowing too much about each other**.
 
 ---
 layout: section
@@ -254,17 +335,17 @@ layout: section
 
 # Exercise
 
-## Refactor the Employee god-class
+## Split the Employee class
 
 ---
 layout: default
 ---
 
-# Exercise — Split Employee by Actor
+# Exercise — One Class per Group
 
-Open the exercise project in IntelliJ. `Employee.java` is the SRP-violating god-class (read it, don't change it).
+Open the exercise project in IntelliJ. `Employee.java` is the "god class" that serves three groups (read it, don't change it).
 
-**Step 1** (~5 min): identify which actor each method answers to.
+**Step 1** (~5 min): write which team each method serves.
 
 **Step 2** (~25 min): fill in `PayCalculator.java`, `HourReporter.java`, `EmployeeSaver.java`.
 
@@ -286,7 +367,8 @@ layout: default
 
 # Recap
 
-- **SRP** = responsible to one actor. Symptoms: shared helpers that silently serve different masters; risky merge collisions.
-- **Fix**: split god-classes into per-actor classes sharing plain data structures.
-- **OCP** = open for extension, closed for modification. Achieved by separating responsibilities, then arranging dependencies so high-level components shield themselves from lower-level change.
-- Rule: **if A is protected from B, make B depend on A**.
+- **SOLID** = five design rules. This lesson: **S** = Single Responsibility, **O** = Open-Closed.
+- **Single Responsibility**: a class answers to one group of people. Warning signs: a shared helper quietly serving two groups; two teams editing the same file.
+- **Fix**: one class per group, sharing a plain data object.
+- **Open-Closed**: add behavior by adding code, not editing working code. First separate responsibilities, then point the arrows so important code isn't changed by less important code.
+- Rule: **if A must be protected from B, make B depend on A**.
