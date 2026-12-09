@@ -179,15 +179,27 @@ The book then groups the classes into parts called **components**. The names are
 | **View** | Shows the prepared data — the web page or the printed page. |
 | **Database** | Stores and loads the financial data. |
 
-![The classes partitioned into components: Controller, Interactor, Database, Presenters and Views](./assets/ocp-classes-and-components.png)
-
-Each double line is a border between components. Look at the arrows that cross a border: each border is crossed in **one direction only**. Here is the same thing drawn with just the components:
+Here are those components and the arrows between them. Each box is one component (the small icon with two tabs on each box is just the UML symbol for "a component"):
 
 ![The component graph: Views point at Presenters, Presenters at the Controller, and the Controller and the Database at the Interactor](./assets/ocp-unidirectional-components.png)
 
 Follow any arrow chain and it ends at the Interactor: View → Presenter → Controller → Interactor, and Database → Interactor. **No arrow leaves the Interactor.** So changing the web page, the printer, or the database can never force a change in the business rules.
 
 Why protect the Interactor most? Because the business rules are the most important part and change least often. Web pages and print layouts change all the time.
+
+> **Pause.** Look at the arrow between the Database and the Interactor. The Interactor is the one that *reads* the data, so you might expect the Interactor to point at the Database. Why does the arrow go the other way?
+
+### Zooming in — the classes inside each component
+
+Here is the same design with the classes drawn inside each component:
+
+![The classes partitioned into components: Controller, Interactor, Database, Presenters and Views](./assets/ocp-classes-and-components.png)
+
+Each double line is a border between components. Look at the arrows that cross a border: each border is crossed in **one direction only** — the same directions as in the simple picture above.
+
+This picture answers the Database puzzle. Inside the Interactor there is an interface, **Financial Data Gateway** (marked `<I>`). The Interactor only talks to that interface. In the Database component, **Financial Data Mapper** implements it — that is the hollow-triangle arrow from session 2. So the source-code arrow points from the Database to the Interactor, even though at runtime the Interactor asks the database for data. It is the same trick as the dependency-inversion diagram in session 2, and session 5 covers it in depth.
+
+You do not need to understand every other box today. `<I>` marks an interface and `<DS>` marks a plain data structure; the rest are more of the same idea.
 
 That is the Open-Closed Principle at a bigger scale:
 1. Separate code by *who* asks for changes and *why* (the Single Responsibility Principle).

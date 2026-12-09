@@ -260,12 +260,6 @@ Arrow from A to B = *A knows about B*. If B changes, A may have to change.
 | **Database** | Stores and loads the data |
 
 ---
-layout: image
-image: /ocp-classes-and-components.png
-backgroundSize: contain
----
-
----
 layout: default
 ---
 
@@ -276,6 +270,36 @@ layout: default
 View → Presenter → Controller → Interactor, and Database → Interactor.
 
 **No arrow leaves the Interactor.** Changing the web page, printer or database can never force a change in the business rules.
+
+---
+layout: default
+---
+
+# Pause — Discuss
+
+> The Interactor is the one that *reads* the data. So why does the arrow point from the **Database** to the **Interactor**, and not the other way round?
+
+---
+layout: image
+image: /ocp-classes-and-components.png
+backgroundSize: contain
+---
+
+---
+layout: default
+---
+
+# Zooming In — The Database Puzzle
+
+Double lines = borders between components. Each border is crossed in **one direction only**.
+
+Inside the Interactor: **Financial Data Gateway** `<I>` — an interface.  
+In the Database: **Financial Data Mapper** *implements* it (hollow triangle).
+
+So the source-code arrow points Database → Interactor, even though at runtime the Interactor asks for the data.  
+Same trick as session 2's dependency-inversion diagram; session 5 covers it in depth.
+
+`<I>` = interface, `<DS>` = plain data structure. The other boxes: more of the same idea.
 
 ---
 layout: default
