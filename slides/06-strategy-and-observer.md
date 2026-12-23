@@ -747,23 +747,74 @@ weatherData.setMeasurements(25.0f, 80.0f, 1010.0f);
 layout: default
 ---
 
-# Push vs. Pull
+# Push — What We Have Now
+
+The newspaper is **delivered to your door**. The numbers travel inside the call:
 
 ```java
-// PUSH: the Subject decides what travels
-void update(float temp, float humidity, float pressure);
+o.update(temperature, humidity, pressure);
+```
 
-// PULL: the Subject only signals; each Observer fetches what it needs
-void update();
-...
+<v-click>
+
+The phone rings again: **"Our new box also measures wind speed."**
+
+```java
+void update(float temp, float humidity, float pressure, float windSpeed);
+```
+
+**Every** screen must change, even the ones that don't care about wind.
+
+</v-click>
+
+---
+layout: default
+---
+
+# Pull — Tell Them, Let Them Ask
+
+You get a message, "the new paper is out", and **pick up the pages you want**.
+
+```java
+// WeatherData: only says "something changed"
+for (Observer o : observers) {
+    o.update();                                        // empty brackets
+}
+public float getTemperature() { return temperature; }  // and a getter for each number
+```
+
+```java
+// CurrentConditionsDisplay: asks for what it needs
 public void update() {
-    this.temperature = weatherData.getTemperature();
-    this.humidity    = weatherData.getHumidity();
+    this.temperature = weatherData.getTemperature();   // pull
+    this.humidity    = weatherData.getHumidity();      // pull
     display();
 }
 ```
 
-*Head First Design Patterns* ends on the pull version.
+<v-click>
+
+Wind speed? Add `getWindSpeed()`. The other screens **don't change**.
+
+</v-click>
+
+---
+layout: default
+---
+
+# Push or Pull? Look at the Brackets
+
+| Code | Style | Why |
+|---|---|---|
+| `o.update(temperature, humidity, pressure)` | Push | the data travels with the call |
+| `o.update()`, then the screen calls `getTemperature()` | Pull | the screen asks for it |
+| `WeatherData` calls its **own** `getTemperature()`, then `update(temp, ...)` | Push | the screen didn't ask |
+
+<v-click>
+
+In both, `WeatherData` speaks **first**. A screen that checks every second without being told is **polling**, not Observer.
+
+</v-click>
 
 ---
 layout: default

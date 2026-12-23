@@ -479,39 +479,95 @@ Observer achieves **loose coupling**: the Subject and Observers are connected on
 
 ### Push vs. pull
 
-Look again at `update(float temp, float humidity, float pressure)`. The Subject **pushes** all three values to every observer, whether the observer wants them or not. `CurrentConditionsDisplay` ignores pressure. And the day the station adds wind speed, the `update` signature changes — and so does every observer.
+There are two ways to get the numbers from `WeatherData` to the screens. Both are the Observer Pattern. Only the delivery is different.
 
-The alternative is to let observers **pull** what they need. The Subject only says "something changed"; each observer then asks for the values it cares about through getters:
+- **Push:** the newspaper is delivered to your door.
+- **Pull:** you get a message, "the new paper is out", and you go and pick up the pages you want.
+
+#### Push: what we have now
+
+`WeatherData` sends all the numbers inside the call:
 
 ```java
-interface Observer {
-    void update();                     // no data pushed
-}
+o.update(temperature, humidity, pressure);
+```
 
-public class WeatherData implements Subject {
-    // ...
+This works. But every screen gets all three numbers, even if it doesn't want them. `CurrentConditionsDisplay` never uses the pressure.
+
+Then the phone rings again: **"Our new weather box also measures wind speed."** With push, the wind speed has to travel inside `update(...)` too:
+
+```java
+void update(float temp, float humidity, float pressure, float windSpeed);
+```
+
+Now **every** screen must change, because they all implement `update(...)`. Even the screens that don't care about wind.
+
+#### Pull: the example
+
+With pull, `WeatherData` only says "something changed". It sends no numbers. There are three small changes.
+
+**1. The interface: `update()` has empty brackets.**
+
+```java
+public interface Observer {
+    void update();
+}
+```
+
+**2. `WeatherData`: call the empty `update()`, and offer getters.** The rest of the class stays the same.
+
+```java
     public void notifyObservers() {
         for (Observer o : observers) {
-            o.update();
+            o.update();                    // "something changed", and nothing else
         }
     }
+
     public float getTemperature() { return temperature; }
     public float getHumidity()    { return humidity; }
     public float getPressure()    { return pressure; }
-}
+```
 
+**3. The screen: ask for the numbers it needs.**
+
+```java
 public class CurrentConditionsDisplay implements Observer, DisplayElement {
     private float temperature, humidity;
-    private WeatherData weatherData;   // needs the getters, so it holds the concrete type
+    private WeatherData weatherData;       // was Subject, but Subject has no getters
+
+    public CurrentConditionsDisplay(WeatherData weatherData) {
+        this.weatherData = weatherData;
+        weatherData.registerObserver(this);
+    }
 
     public void update() {
-        this.temperature = weatherData.getTemperature();   // pull only what we use
-        this.humidity    = weatherData.getHumidity();
+        this.temperature = weatherData.getTemperature();   // pull
+        this.humidity    = weatherData.getHumidity();      // pull; pressure is not needed, so don't ask
         display();
     }
-    // ...
+
+    public void display() {
+        System.out.printf("Current conditions: %.1f C and %.1f%% humidity%n",
+                temperature, humidity);
+    }
 }
 ```
+
+Follow one reading again, `weatherData.setMeasurements(28.5f, 65.0f, 1013.1f)`:
+
+1. `WeatherData` saves the three numbers.
+2. It calls `update()` on every screen on the list. No numbers are sent.
+3. `CurrentConditionsDisplay` asks: `getTemperature()` gives 28.5, and `getHumidity()` gives 65.0.
+4. It prints `Current conditions: 28.5 C and 65.0% humidity`. The output is the same as with push.
+
+And wind speed? Add `getWindSpeed()` to `WeatherData`. A screen that wants it calls it. **The other screens don't change.**
+
+#### Two things that are easy to mix up
+
+- **The first attempt used getters too. Was that pull?** No. There, `WeatherData` read its *own* numbers and then pushed them to the screens. It's pull only when the **screen** calls the getter. Quick test: look at the brackets of `update(...)`. Data inside means push. Empty means pull.
+- **Pull doesn't mean the screen keeps checking.** `WeatherData` still speaks first, by calling `update()`. A screen that asks "anything new?" every second, without being told, is *polling*, and that isn't the Observer Pattern.
+
+#### Which one?
 
 | | Push | Pull |
 |---|---|---|
@@ -519,7 +575,7 @@ public class CurrentConditionsDisplay implements Observer, DisplayElement {
 | Adding a new measurement | changes `update()` and every observer | adds one getter; existing observers untouched |
 | Cost | observers receive data they ignore | observers must know the Subject's getters |
 
-*Head First Design Patterns* ends on the pull version for exactly that second row. The exercise below uses push because it is shorter to write; the last step asks you to convert it.
+*Head First Design Patterns* ends on the pull version for exactly that second row. The exercise below starts with push because it is shorter to write; the last step asks you to convert it.
 
 > **Pause.** With pull, `CurrentConditionsDisplay` holds a `WeatherData`, not a `Subject`. Is that tighter coupling than before? What did you gain in exchange?
 
