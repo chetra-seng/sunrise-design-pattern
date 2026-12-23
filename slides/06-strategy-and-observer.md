@@ -247,35 +247,268 @@ After this session you should be able to:
 layout: default
 ---
 
-# The Problem: Weather Station
+# The Story — We Got a Job
 
-`WeatherData` reads temperature, humidity, and pressure. Multiple displays need to update when measurements change. More displays will be added later.
+**Weather-O-Rama** sells weather stations. They hire us to show the weather on screens.
+
+<img :src="'/weather-overview.png'" style="max-height: 300px; margin: 0 auto; display: block;" />
+
+Left side: already done by them. **Right side, the screens: our job.**
+
+---
+layout: default
+---
+
+# What They Give Us — `WeatherData`
+
+<img :src="'/weather-data-given.png'" style="max-height: 340px; margin: 0 auto; display: block;" />
+
+`measurementsChanged()` is **called for us** every time there are new numbers. It's empty. We fill it in.
+
+---
+layout: default
+---
+
+# What We Have to Build
+
+<img :src="'/weather-displays.png'" style="max-height: 300px; margin: 0 auto; display: block;" />
+
+Three screens now. Later, **other developers** will plug in screens nobody has thought of yet.
+
+---
+layout: default
+---
+
+# What Must Happen on Each Reading
+
+| | Reading 1 | Reading 2 |
+|---|---|---|
+| **New numbers** | 28.5 C, 65.0%, 1013.1 | 27.2 C, 70.4%, 1012.5 |
+| Current conditions | 28.5 C and 65.0% | 27.2 C and 70.4% |
+| Statistics | avg 28.5, max 28.5, min 28.5 | avg 27.85, max 28.5, min 27.2 |
+| Forecast | nothing to compare yet | pressure is falling: maybe rain |
+
+<v-click>
+
+**One** thing changes. **Many** screens react, each in its own way.
+
+How does `WeatherData` tell the screens?
+
+</v-click>
+
+---
+layout: default
+---
+
+# First Attempt — Call Every Screen
 
 ```java
-public void measurementsChanged() {
-    float temp     = getTemperature();
-    float humidity = getHumidity();
-    float pressure = getPressure();
+public class WeatherData {
+    private CurrentConditionsDisplay currentConditionsDisplay = new CurrentConditionsDisplay();
+    private StatisticsDisplay        statisticsDisplay        = new StatisticsDisplay();
+    private ForecastDisplay          forecastDisplay          = new ForecastDisplay();
 
-    currentConditionsDisplay.update(temp, humidity, pressure);
-    statisticsDisplay.update(temp, humidity, pressure);
-    forecastDisplay.update(temp, humidity, pressure);
-    // ← add new display here? Must open this class every time.
+    public void measurementsChanged() {          // called for us
+        float temp     = getTemperature();
+        float humidity = getHumidity();
+        float pressure = getPressure();
+
+        currentConditionsDisplay.update(temp, humidity, pressure);
+        statisticsDisplay.update(temp, humidity, pressure);
+        forecastDisplay.update(temp, humidity, pressure);
+    }
 }
 ```
 
 <v-click>
 
-**Rigid**: every new display forces a change to `WeatherData`.  
-**Fragile**: a typo in the edit can break existing displays.
+**It works!** The customer is happy. We go home.
 
 </v-click>
+
+---
+layout: default
+---
+
+# Monday — "Please Add a Heat Index Screen"
+
+We write a new class, `HeatIndexDisplay`. Fine. But we must **also** edit `WeatherData`, twice:
+
+```java
+private HeatIndexDisplay heatIndexDisplay = new HeatIndexDisplay();   // edit 1
+// ...
+heatIndexDisplay.update(temp, humidity, pressure);                    // edit 2
+```
+
+<v-click>
+
+- `WeatherData` is about **measuring weather**. Why does it change for a new **screen**?
+- One mistake here can break the three screens that already work.
+
+</v-click>
+
+---
+layout: default
+---
+
+# Then the Phone Rings Again
+
+**Wednesday:** "Users want to turn the forecast **off** while the app is running."
+
+<v-click>
+
+→ Not with this code. The calls are fixed. Stop, edit, build again.
+
+</v-click>
+
+**Friday:** "Another company made its own screen. Can they plug it in?"
+
+<v-click>
+
+→ Only if **we** add their class to **our** `WeatherData`. Again for every company.
+
+</v-click>
+
+---
+layout: default
+---
+
+# What Went Wrong?
+
+<img :src="'/weather-hardcoded.png'" style="max-height: 340px; margin: 0 auto; display: block;" />
+
+`WeatherData` knows every screen's **name**, knows **how many** there are, and **creates** them.
+
+---
+layout: default
+---
+
+# Pause — Discuss
+
+> This breaks Open-Closed: we must edit old code to add something new. Which other SOLID principle does it break?
 
 ---
 layout: statement
 ---
 
-# "WeatherData should not know the concrete types of its displays."
+# How can `WeatherData` tell all the screens without knowing which screens exist?
+
+---
+layout: default
+---
+
+# You Already Know the Answer — Newspapers
+
+1. A publisher prints a newspaper.
+2. You **subscribe**. Every new paper comes to you.
+3. You **unsubscribe**. The papers stop.
+4. Other people join and leave all the time. The publisher keeps printing.
+
+<v-click>
+
+The publisher doesn't know **who** you are or **why** you want the paper.  
+It only has **a list**, and sends the paper to everyone on it.
+
+</v-click>
+
+---
+layout: default
+---
+
+# Subject and Observers
+
+Publisher = **Subject**. Subscribers = **Observers**. Duck is not on the list, so Duck gets nothing.
+
+<img :src="'/publishers-subscribers.png'" style="max-height: 370px; margin: 0 auto; display: block;" />
+
+---
+layout: two-cols
+---
+
+# Duck Joins
+
+**1.** Duck asks to join
+
+`registerObserver(duck)`
+
+<img :src="'/observer-day-1-duck-asks.png'" style="max-height: 200px;" />
+
+::right::
+
+# &nbsp;
+
+**2.** Duck is on the list now
+
+Nothing is sent yet. Duck waits.
+
+<img :src="'/observer-day-2-duck-joins.png'" style="max-height: 200px;" />
+
+---
+layout: two-cols
+---
+
+# The Number Changes
+
+**3.** The number is now 8. Everyone is told
+
+`notifyObservers()` → `update(8)`
+
+<img :src="'/observer-day-3-everyone-notified.png'" style="max-height: 250px;" />
+
+::right::
+
+# &nbsp;
+
+**4.** Mouse asks to leave
+
+`removeObserver(mouse)`
+
+<img :src="'/observer-day-4-mouse-asks.png'" style="max-height: 250px;" />
+
+---
+layout: two-cols
+---
+
+# Mouse Is Gone
+
+**5.** Mouse is off the list
+
+&nbsp;
+
+<img :src="'/observer-day-5-mouse-leaves.png'" style="max-height: 250px;" />
+
+::right::
+
+# &nbsp;
+
+**6.** The number is now 14
+
+Dog, Duck and Cat get it. Mouse doesn't.
+
+<img :src="'/observer-day-6-without-mouse.png'" style="max-height: 250px;" />
+
+---
+layout: default
+---
+
+# Same Story, Different Names
+
+| Newspaper | The pattern | Weather station |
+|---|---|---|
+| Publisher | Subject | `WeatherData` |
+| Subscriber | Observer | each screen |
+| List of addresses | list of observers | `List<Observer>` |
+| Subscribe | `registerObserver(...)` | a screen joins |
+| Unsubscribe | `removeObserver(...)` | a screen leaves |
+| Send the new paper | `notifyObservers()` → `update(...)` | screens get the new numbers |
+
+---
+layout: default
+---
+
+# Pause — Discuss
+
+> The publisher needs an address for every subscriber, or it can't deliver. What does `WeatherData` need every screen to have, so it can tell all of them in the same way?
 
 ---
 layout: default
@@ -299,15 +532,35 @@ WeatherData implements Subject. Every display implements Observer. No display na
 
 ---
 layout: image
-image: /publishers-subscribers.png
+image: /observer-class-diagram.png
 backgroundSize: contain
 ---
 
 ---
 layout: image
-image: /observer-class-diagram.png
+image: /weather-station-classes.png
 backgroundSize: contain
 ---
+
+---
+layout: default
+---
+
+# Follow One Reading
+
+`main` plays the weather box: `weatherData.setMeasurements(28.5f, 65.0f, 1013.1f)`
+
+1. `WeatherData` saves the numbers and calls `measurementsChanged()`
+2. `measurementsChanged()` calls `notifyObservers()`
+3. `notifyObservers()` calls `update(28.5, 65.0, 1013.1)` on everyone in the list
+4. `CurrentConditionsDisplay` saves what it needs and calls its own `display()`
+5. The screen shows `Current conditions: 28.5 C and 65.0% humidity`
+
+<v-click>
+
+`WeatherData` stops caring after step 3. The rest is the screen's business.
+
+</v-click>
 
 ---
 layout: default

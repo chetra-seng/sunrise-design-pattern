@@ -181,30 +181,191 @@ You do not need to fill in method bodies. The goal is the *shape*, not the code.
 
 ## Part 2 — The Observer Pattern
 
-### The problem
+### The story: we got a job
 
-Every time your weather station takes a new reading, four different displays need to update: the current conditions display, the stats display, the forecast display, and a mobile alert. If you hardcode all four into `WeatherData.measurementsChanged()`, what happens when a fifth display appears? You open WeatherData and add a line. A sixth? Another line. Now you can't add a display without touching the core sensor code.
+A company called **Weather-O-Rama** hires us. They sell weather stations: a box with sensors that measures the weather. They want an app that shows those measurements on screens.
+
+![Sensors feed the Weather Station; the WeatherData object pulls data from it; we build the display](./assets/weather-overview.png)
+
+Read the picture from left to right:
+
+| Part | What it is | Who makes it |
+|---|---|---|
+| Sensors + Weather Station | The real box outside. It measures temperature, humidity and air pressure. | Weather-O-Rama. Already done. |
+| `WeatherData` | A Java object. It gets the numbers from the box. | Weather-O-Rama. Already done, but with one empty method for us. |
+| Displays | The screens people look at. | **Us.** |
+
+So our job is the right-hand side: **when `WeatherData` gets new numbers, the screens must show them.**
+
+### What they give us
+
+Weather-O-Rama sends us their `WeatherData` class:
+
+![The WeatherData class: three getters, and measurementsChanged() with an empty body](./assets/weather-data-given.png)
+
+Two things to notice:
+
+- `getTemperature()`, `getHumidity()` and `getPressure()` return the newest numbers. How they get them from the box is not our problem.
+- `measurementsChanged()` is **called for us** every time there are new numbers. We don't call it. It's empty, with a comment: *"Your code goes here"*.
+
+### What we have to build
+
+Three screens now, and more later:
+
+![Current Conditions, Weather Stats and Forecast displays, plus a question mark for future displays](./assets/weather-displays.png)
+
+1. **Current conditions**: the temperature and humidity right now.
+2. **Statistics**: the average, highest and lowest temperature so far.
+3. **Forecast**: a simple guess, from whether the air pressure is going up or down.
+4. **The question mark**: Weather-O-Rama wants *other* developers to make new screens and plug them in. Nobody knows yet what those screens will be.
+
+Keep number 4 in mind. It's the one that causes the trouble.
+
+### One reading, from sensor to screen
+
+Before any design, let's be clear about what must *happen*. The box measures the weather twice:
+
+| | New numbers | Current conditions shows | Statistics shows | Forecast shows |
+|---|---|---|---|---|
+| Reading 1 | 28.5 C, 65.0%, 1013.1 | 28.5 C and 65.0% | average 28.5, max 28.5, min 28.5 | nothing to compare yet |
+| Reading 2 | 27.2 C, 70.4%, 1012.5 | 27.2 C and 70.4% | average 27.85, max 28.5, min 27.2 | pressure is falling: maybe rain |
+
+**One** thing changes (the numbers). **Many** screens must react, each in its own way. That's the whole problem. The rest of this lesson is about how `WeatherData` tells the screens.
+
+### First attempt: call every screen
+
+The empty method says "your code goes here", so we do the obvious thing. We create the three screens and call each one:
 
 ```java
-// BAD — measurementsChanged hardcodes every display
-public void measurementsChanged() {
-    float temp     = getTemperature();
-    float humidity = getHumidity();
-    float pressure = getPressure();
+public class WeatherData {
+    private CurrentConditionsDisplay currentConditionsDisplay = new CurrentConditionsDisplay();
+    private StatisticsDisplay        statisticsDisplay        = new StatisticsDisplay();
+    private ForecastDisplay          forecastDisplay          = new ForecastDisplay();
 
-    // Every new display requires opening this class:
-    currentConditionsDisplay.update(temp, humidity, pressure);
-    statisticsDisplay.update(temp, humidity, pressure);
-    forecastDisplay.update(temp, humidity, pressure);
-    // ← add new display here? Must modify WeatherData!
+    // called for us every time there are new numbers
+    public void measurementsChanged() {
+        float temp     = getTemperature();
+        float humidity = getHumidity();
+        float pressure = getPressure();
+
+        currentConditionsDisplay.update(temp, humidity, pressure);
+        statisticsDisplay.update(temp, humidity, pressure);
+        forecastDisplay.update(temp, humidity, pressure);
+    }
+
+    // getTemperature(), getHumidity(), getPressure() ... given by Weather-O-Rama
 }
 ```
 
-> **Pause.** This violates OCP (from session 3). Which principle does it also violate — and which symptom (rigidity, fragility, immobility) would you feel when a new display type arrives?
+**This works.** All three screens show the right numbers. The customer is happy, and we go home.
+
+### Then the phone rings
+
+**Monday. "Please add a heat index screen."** (Heat index = how hot it *feels*.) We write a new class, `HeatIndexDisplay`. Fine. But we also have to open `WeatherData` and change it in two places:
+
+```java
+private HeatIndexDisplay heatIndexDisplay = new HeatIndexDisplay();   // edit 1: a new field
+// ...
+heatIndexDisplay.update(temp, humidity, pressure);                    // edit 2: a new call
+```
+
+`WeatherData` is about *measuring weather*. Why does it change when somebody wants a new *screen*? And if we make a mistake here, the three screens that already worked can stop working.
+
+**Wednesday. "Users want to turn the forecast off while the app is running."** Not with this code. The three calls are fixed. To remove one, we must stop the app, edit `WeatherData` and build it again.
+
+**Friday. "Another company made its own screen. Can they plug it in?"** Only if *we* add their class to *our* `WeatherData` and send everyone a new version. We have to do that again for every company.
+
+| Day | Request | What goes wrong | Symptom (session 1) |
+|---|---|---|---|
+| Monday | Add a screen | Must edit `WeatherData` every time, and may break the screens that work | Rigidity, fragility |
+| Wednesday | Turn a screen off while running | The calls are fixed; we must edit and build again | Rigidity |
+| Friday | Let other people add screens | `WeatherData` can't be used without knowing every screen | Immobility |
+
+### What went wrong
+
+The code did work. The problem is what `WeatherData` **knows**:
+
+![The three hardcoded update() calls, with the book's notes on what is wrong](./assets/weather-hardcoded.png)
+
+It knows the **name** of each screen, **how many** there are, and it **creates** them. So every change to the screens becomes a change to `WeatherData`. Ask the session 1 question, *"what varies?"* Here it's **the list of screens**. And that's exactly the part we wrote into the code.
+
+> **Pause.** This breaks Open-Closed (from session 3): we must edit old code to add something new. Which other SOLID principle does it break?
+
+So we need something that sounds impossible: **`WeatherData` must tell all the screens, without knowing which screens exist.** How?
+
+---
+
+### An idea from newspapers
+
+You already know something that works this way. Think of a newspaper:
+
+1. A publisher prints a newspaper.
+2. You **subscribe**. Now every new paper comes to you.
+3. You **unsubscribe**. The papers stop coming.
+4. Other people subscribe and unsubscribe all the time. The publisher keeps printing.
+
+The publisher doesn't know if you're a teacher, a hotel or an airline. It doesn't know why you want the paper. It only has **a list of addresses**, and it sends the paper to everyone on the list.
+
+Notice who does the work: **you** ask to join. The publisher doesn't come looking for you.
+
+### A day in the life of an observer
+
+In the pattern, the publisher is called the **Subject**, and the subscribers are called **Observers**. Let's watch them for one day. The Subject holds one number. Dog, Cat and Mouse are on its list. Duck is not.
+
+![The Subject sends 2 to Dog, Cat and Mouse; Duck is not an observer and gets nothing](./assets/publishers-subscribers.png)
+
+**1. Duck asks to join.** In code: `subject.registerObserver(duck)`
+
+![Duck says "register/subscribe me" to the Subject](./assets/observer-day-1-duck-asks.png)
+
+**2. Duck is on the list now.** Nothing is sent yet. Duck waits for the next change.
+
+![Duck is now inside the group of observers](./assets/observer-day-2-duck-joins.png)
+
+**3. The number changes to 8.** The Subject tells everyone on the list, so Duck gets it too. In code: `notifyObservers()` calls `update(8)` on each one.
+
+![The Subject sends 8 to Dog, Duck, Cat and Mouse](./assets/observer-day-3-everyone-notified.png)
+
+**4. Mouse asks to leave.** In code: `subject.removeObserver(mouse)`
+
+![Mouse says "remove/unsubscribe me" to the Subject](./assets/observer-day-4-mouse-asks.png)
+
+**5. Mouse is off the list.**
+
+![Mouse is outside the group of observers](./assets/observer-day-5-mouse-leaves.png)
+
+**6. The number changes to 14.** Dog, Duck and Cat get it. Mouse gets nothing.
+
+![The Subject sends 14 to Dog, Duck and Cat, but not to Mouse](./assets/observer-day-6-without-mouse.png)
+
+Duck joined and Mouse left, and **the Subject's code never changed**. Only its list changed.
+
+### Back to the weather station
+
+It's the same story with different names:
+
+| Newspaper | The pattern | Weather station |
+|---|---|---|
+| Publisher | Subject | `WeatherData` |
+| Subscriber | Observer | each screen |
+| List of addresses | list of observers | `List<Observer> observers` |
+| Subscribe | `registerObserver(...)` | a screen joins |
+| Unsubscribe | `removeObserver(...)` | a screen leaves |
+| Send the new paper | `notifyObservers()` calls `update(...)` | the screens get the new numbers |
+
+And the three phone calls?
+
+- **Monday, a new screen:** write the new class and let it subscribe. `WeatherData` doesn't change.
+- **Wednesday, turn one off:** call `removeObserver(...)` while the app runs.
+- **Friday, another company's screen:** it subscribes like any other. We don't need to know about it.
+
+> **Pause.** The publisher needs an address for every subscriber, or it can't deliver. What does `WeatherData` need every screen to have, so it can "deliver" the new numbers to all of them in the same way?
 
 ---
 
 ### The solution — Subject and Observer interfaces
+
+The answer to the Pause: every screen needs **the same method**, `update(...)`. A promise that a class has a certain method is an **interface**. So we need one for the screens, and one for the thing they subscribe to:
 
 ```java
 // Subject: anything that notifies observers of state changes
@@ -278,17 +439,31 @@ public class CurrentConditionsDisplay implements Observer, DisplayElement {
 }
 ```
 
+Here are all the classes together. Compare it with the first attempt: `Subject` has one arrow to `Observer`, and `WeatherData` has no arrow to any screen.
+
+![The weather station: WeatherData implements Subject; the displays implement Observer and DisplayElement](./assets/weather-station-classes.png)
+
+### Follow one reading through the code
+
+We have no real weather box in class, so `main` plays the box: it calls `setMeasurements(...)` with new numbers. Here is everything that happens after `weatherData.setMeasurements(28.5f, 65.0f, 1013.1f)`:
+
+1. `WeatherData` saves the three numbers and calls `measurementsChanged()`.
+2. `measurementsChanged()` calls `notifyObservers()`.
+3. `notifyObservers()` goes through the list and calls `update(28.5, 65.0, 1013.1)` on each observer.
+4. `CurrentConditionsDisplay.update(...)` saves the temperature and humidity, and calls its own `display()`.
+5. `display()` prints `Current conditions: 28.5 C and 65.0% humidity`.
+
+`WeatherData` stops caring after step 3. What a screen does with the numbers is the screen's business.
+
 ---
 
 ### The pattern defined
 
-Now adding a FifthDisplay means: create a class that implements Observer, register it with WeatherData, done. No code in WeatherData changes. This is OCP in action.
+Adding the heat index screen now means: create a class that implements `Observer`, register it with `WeatherData`, done. No code in `WeatherData` changes. This is Open-Closed in action.
 
 ![Observer Pattern class diagram](./assets/observer-class-diagram.png)
 
-The conceptual model is a **newspaper subscription**: the weather station (Publisher/Subject) sends out weather data to everyone who subscribed (Observers). Observers join and leave at runtime — the Subject never cares who's on the list.
-
-![Publishers (Subject) push to Subscribers (Observers)](./assets/publishers-subscribers.png)
+Now the formal definition should be easy to read. "One-to-many" means one `WeatherData` and many screens:
 
 > **The Observer Pattern** defines a one-to-many dependency between objects so that when one object changes state, all its dependents are notified and updated automatically.
 
@@ -352,7 +527,7 @@ public class CurrentConditionsDisplay implements Observer, DisplayElement {
 
 ## Exercise — Build the weather notification system
 
-Open the exercise project (this folder) in IntelliJ. The duck classes are there too (press ▶ next to `main` in `MiniDuckSimulator.java` to check your Part 1 work); this exercise uses the weather classes.
+Unzip `session-06-strategy-and-observer.zip` and open the `session-06-strategy-and-observer` folder in IntelliJ. The duck classes are there too (press ▶ next to `main` in `MiniDuckSimulator.java` to check your Part 1 work); this exercise uses the weather classes.
 
 ### Step 1 — complete the skeleton (~20 min)
 
