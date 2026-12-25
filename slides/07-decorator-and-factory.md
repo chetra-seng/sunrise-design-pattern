@@ -14,134 +14,358 @@ After this session you should be able to:
 
 <v-click>
 
-- Name and apply the **Open-Closed Principle**
+- Explain the **Decorator Pattern** with a cup of coffee
 
 </v-click>
 <v-click>
 
-- Explain the Decorator Pattern's wrapping mechanism
+- **Add** something new to an object without editing its class
 
 </v-click>
 <v-click>
 
-- Build a Decorator hierarchy and compose objects at runtime
+- Explain why `new` in the wrong place makes code hard to change
 
 </v-click>
 <v-click>
 
-- Distinguish type-matching inheritance from behavior-reuse inheritance
+- Tell **Simple Factory**, **Factory Method** and **Abstract Factory** apart
 
 </v-click>
+
+---
+layout: section
+---
+
+# Part 1 — The Decorator Pattern
 
 ---
 layout: default
 ---
 
-# Starbuzz and the Class Explosion
+# The Story — A Coffee Shop
 
-<img :src="'/class-explosion.png'" style="max-height: 270px; margin: 0 auto; display: block;" />
+**Starbuzz Coffee** hires us to price their orders. They already have these classes:
 
-One subclass for every combination of drink and condiments.
+<img :src="'/starbuzz-first-design.png'" style="max-height: 330px; margin: 0 auto; display: block;" />
 
-<v-click>
-
-Add a new condiment "oat milk" → how many new classes?
-
-</v-click>
-
-<v-click>
-
-**Every combination.** That's combinatorial explosion. The hierarchy becomes unmaintainable before you add a second shot of anything.
-
-</v-click>
-
----
-layout: statement
----
-
-# "Classes should be open for extension but closed for modification."
-
-The Open-Closed Principle
-
----
-layout: default
----
-
-# The Open-Closed Principle
-
-Remember session 1's `processOrder`?
-
-```java
-// APPLY TAX (currently hardcoded for New York)
-total = total * 1.08;
-```
-
-The stable rule: *apply tax*. The volatile detail: *8%, New York*.
-
-<v-click>
-
-When tax rules change → you open `processOrder` and edit it.  
-That's a violation. OCP says: extend the behavior, don't modify the class.
-
-</v-click>
-
-<v-click>
-
-**How?** By depending on abstractions — so new behavior arrives as new classes, not edits.
-
-</v-click>
-
----
-layout: default
----
-
-# The Decorator Pattern, Defined
-
-> **The Decorator Pattern** attaches additional responsibilities to an object dynamically. Decorators provide a flexible alternative to subclassing for extending functionality.
-
-<img :src="'/decorator-class-diagram.png'" style="max-height: 360px; margin: 0 auto; display: block;" />
-
----
-layout: default
----
-
-# Four Roles
-
-| Role | Responsibility |
-|---|---|
-| `Component` | Shared type — base object and every wrapper |
-| `ConcreteComponent` | The real thing being decorated (`Espresso`) |
-| `Decorator` (abstract) | Holds a `Component` reference; passes through calls |
-| `ConcreteDecorator` | Adds behavior before/after delegating |
-
-<v-click>
-
-Key insight: a decorator **IS-A** `Component` (type match) and **HAS-A** `Component` (wraps one).  
-So decorators can be **stacked** — each layer is still a `Component`.
-
-</v-click>
-
----
-layout: default
----
-
-# How Wrapping Computes Cost
-
-<img :src="'/drink-order.png'" style="max-height: 300px; margin: 0 auto; display: block;" />
-
-```
-DarkRoast              → $0.99
-Mocha wraps DarkRoast  → $0.99 + $0.20 = $1.19
-Whip  wraps Mocha      → $1.19 + $0.10 = $1.29
-```
-
-Computation unwinds from the center out. No existing class was opened.
+One parent, one class per coffee. **A good design.** Nothing is wrong yet.
 
 ---
 layout: two-cols
 ---
 
-# Abstract Beverage
+# Then Come the Condiments
+
+Customers want extras on their coffee: milk, soy, mocha, whip.
+
+Each extra (a **condiment**) costs a little more.
+
+**Our job:** any coffee, with any condiments, must show the right description and the right price.
+
+::right::
+
+<img :src="'/starbuzz-menu.png'" style="max-height: 400px; margin: 0 auto; display: block;" />
+
+---
+layout: default
+---
+
+# What Must Happen on Each Order
+
+| The customer says | We add up | The receipt shows |
+|---|---|---|
+| "An espresso." | 1.99 | `Espresso $1.99` |
+| "A house blend with mocha and whip." | 0.89 + 0.20 + 0.10 | `House Blend Coffee, Mocha, Whip $1.19` |
+| "A dark roast with milk, mocha and whip." | 0.99 + 0.10 + 0.20 + 0.10 | `Dark Roast Coffee, Milk, Mocha, Whip $1.39` |
+
+<v-click>
+
+**One** coffee, and **any mix** of extras on top.
+
+Where do we put the price of milk?
+
+</v-click>
+
+---
+layout: two-cols
+---
+
+# First Attempt — One Class for Every Mix
+
+`HouseBlendWithMocha`, `DarkRoastWithMilkAndWhip`...
+
+<v-click>
+
+4 coffees. Each of the 4 condiments is on or off.
+
+4 × 2 × 2 × 2 × 2 = **64 classes**
+
+</v-click>
+
+<v-click>
+
+Add oat milk? **128.**
+
+The book calls this a **class explosion**.
+
+</v-click>
+
+::right::
+
+<img :src="'/class-explosion.png'" style="max-height: 440px; margin: 0 auto; display: block;" />
+
+---
+layout: default
+---
+
+# Second Attempt — On/Off Switches
+
+"Why all these classes? Put a `true`/`false` switch for each condiment in the parent."
+
+<img :src="'/beverage-with-flags.png'" style="max-height: 360px; margin: 0 auto; display: block;" />
+
+---
+layout: default
+---
+
+# The Switches in Code
+
+```java
+public abstract class Beverage {
+    private boolean milk, soy, mocha, whip;              // the switches
+    public void setMocha(boolean mocha) { this.mocha = mocha; }   // and three more
+
+    public double cost() {                               // the price of the condiments
+        double condiments = 0;
+        if (milk)  condiments += 0.10;
+        if (soy)   condiments += 0.15;
+        if (mocha) condiments += 0.20;
+        if (whip)  condiments += 0.10;
+        return condiments;
+    }
+}
+public class HouseBlend extends Beverage {
+    public double cost() { return 0.89 + super.cost(); }  // my price + the condiments
+}
+```
+
+<v-click>
+
+**It works!** From 64 classes down to five. The customer is happy. We go home.
+
+</v-click>
+
+---
+layout: default
+---
+
+# Would You Ship It?
+
+<img :src="'/starbuzz-five-classes.png'" style="max-height: 400px; margin: 0 auto; display: block;" />
+
+---
+layout: default
+---
+
+# Monday — "Please Add Oat Milk"
+
+We open `Beverage` and change it in **four** places:
+
+<v-click>
+
+1. a new switch
+2. a new `setOatMilk(...)` method
+3. a new line in `getDescription()`
+4. a new line in `cost()`
+
+</v-click>
+
+<v-click>
+
+Every coffee depends on `Beverage`.  
+One mistake here, and **every price in the shop** can be wrong.
+
+</v-click>
+
+---
+layout: default
+---
+
+# Then the Phone Rings Again
+
+**Wednesday:** "Mocha costs more now."
+
+<v-click>
+
+→ Open `Beverage` again. Why does a class about **drinks** change when **chocolate** gets more expensive?
+
+</v-click>
+
+**Friday:** "A customer wants a **double** mocha."
+
+<v-click>
+
+```java
+order.setMocha(true);
+order.setMocha(true);   // still just "on"
+```
+
+→ We can't do it. A switch is on or off. **It can't count.**
+
+</v-click>
+
+---
+layout: default
+---
+
+# What Went Wrong?
+
+<img :src="'/starbuzz-switch-problems.png'" style="max-height: 300px; margin: 0 auto; display: block;" />
+
+`Beverage` knows every condiment's **name**, its **price**, and **how many** you can have.
+
+So every change to a condiment is a change to `Beverage`. That breaks **Open-Closed**.
+
+---
+layout: default
+---
+
+# Pause — Discuss
+
+> Starbuzz wants to sell iced tea. `IcedTea` extends `Beverage`. Which methods does it get that make no sense for tea? Where have you seen this mistake before?
+
+---
+layout: statement
+---
+
+# How can we add things to a drink without the drink knowing that condiments exist?
+
+---
+layout: default
+---
+
+# You Already Know the Answer — Gift Wrapping
+
+1. You buy a book.
+2. You put **paper** around it. It's still a present.
+3. You put a **ribbon** around that. It's still a present.
+4. Want a second ribbon? Put another one around it.
+
+<v-click>
+
+The book didn't change. The ribbon doesn't know what's inside, only that it's *a present*.
+
+</v-click>
+
+<v-click>
+
+"How much did it cost?" The ribbon says:  
+**"Let me ask the thing inside me, then add my own price."**
+
+</v-click>
+
+---
+layout: two-cols
+---
+
+# Wrapping a Coffee
+
+**1.** Start with the coffee
+
+`Beverage order = new DarkRoast();`
+
+<img :src="'/wrapping-1-dark-roast.png'" style="height: 190px;" />
+
+::right::
+
+# &nbsp;
+
+**2.** Wrap it in mocha
+
+`order = new Mocha(order);`
+
+<img :src="'/wrapping-2-mocha.png'" style="height: 250px;" />
+
+---
+layout: default
+---
+
+# Wrap It Again
+
+**3.** Wrap that in whip: `order = new Whip(order);`
+
+<img :src="'/decorator-wrapping.png'" style="height: 330px; margin: 0 auto; display: block;" />
+
+---
+layout: default
+---
+
+# How Much Is It?
+
+**4.** Ask only the outside one: `order.cost()`. Follow the numbers 1 to 6.
+
+<img :src="'/drink-order.png'" style="max-height: 390px; margin: 0 auto; display: block;" />
+
+---
+layout: default
+---
+
+# Same Story, Different Names
+
+| Present | The pattern | Coffee shop |
+|---|---|---|
+| Any present, wrapped or not | Component | `Beverage` |
+| The book | Concrete component | `DarkRoast`, `HouseBlend` |
+| "Something you wrap around it" | Decorator | `CondimentDecorator` |
+| Paper, ribbon | Concrete decorator | `Mocha`, `Whip` |
+| Ask inside, then add my price | call the wrapped object | `beverage.cost() + 0.20` |
+
+---
+layout: default
+---
+
+# Back to the Three Phone Calls
+
+<v-click>
+
+**Monday, oat milk** → one new class, `OatMilk`. `Beverage` doesn't change.
+
+</v-click>
+<v-click>
+
+**Wednesday, the price of mocha** → open `Mocha`, and nothing else.
+
+</v-click>
+<v-click>
+
+**Friday, double mocha** → wrap it twice. No new code at all.
+
+</v-click>
+
+---
+layout: default
+---
+
+# Pause — Discuss
+
+> `Whip` can go around a plain `DarkRoast`, or around one that already has mocha on it. It can't tell the difference. What must `DarkRoast` and `Mocha` have in common?
+
+---
+layout: default
+---
+
+# A Wrapper Is a Drink, and Has a Drink
+
+<img :src="'/starbuzz-classes.png'" style="max-height: 370px; margin: 0 auto; display: block;" />
+
+Arrow **up** from `CondimentDecorator`: it **is a** `Beverage`. **Curved** arrow: it **has a** `Beverage`.
+
+---
+layout: two-cols
+---
+
+# The Drink
 
 ```java
 public abstract class Beverage {
@@ -156,18 +380,21 @@ public abstract class Beverage {
 }
 ```
 
+No switches. No condiments. No prices.
+
 ::right::
 
-# Abstract Decorator
+# The Wrapper
 
 ```java
 public abstract class CondimentDecorator
-        extends Beverage {
+        extends Beverage {      // is a
 
-    protected Beverage beverage; // HAS-A
+    protected Beverage beverage; // has a
 
-    public CondimentDecorator(Beverage b) {
-        this.beverage = b;
+    public CondimentDecorator(
+            Beverage beverage) {
+        this.beverage = beverage;
     }
 
     public abstract String getDescription();
@@ -178,7 +405,7 @@ public abstract class CondimentDecorator
 layout: default
 ---
 
-# Concrete Decorator: Mocha
+# A Condiment: Mocha
 
 ```java
 public class Mocha extends CondimentDecorator {
@@ -188,41 +415,36 @@ public class Mocha extends CondimentDecorator {
     }
 
     public String getDescription() {
-        return beverage.getDescription() + ", Mocha";
+        return beverage.getDescription() + ", Mocha";   // ask inside, then add my name
     }
 
     public double cost() {
-        return beverage.cost() + 0.20;
+        return beverage.cost() + 0.20;                  // ask inside, then add my price
     }
 }
 ```
 
-`beverage.cost()` delegates down the chain.  
-`+ 0.20` adds Mocha's contribution.
+The coffee stays simple. It knows only its own price: `return 0.99;`
 
 ---
 layout: default
 ---
 
-# Ordering at the Counter
+# Follow One Order
 
 ```java
-Beverage b = new HouseBlend();
-b = new Mocha(b);
-b = new Mocha(b);   // double mocha
-b = new Whip(b);
-
-System.out.println(b.getDescription() + " $" + b.cost());
-// "House Blend Coffee, Mocha, Mocha, Whip $1.39"
+Beverage order = new Whip(new Mocha(new DarkRoast()));
 ```
+
+1. `Whip.cost()` asks the thing inside it: `Mocha`
+2. `Mocha.cost()` asks the thing inside it: `DarkRoast`
+3. `DarkRoast.cost()` returns **0.99**
+4. `Mocha` adds 0.20 and returns **1.19**
+5. `Whip` adds 0.10 and returns **1.29**
 
 <v-click>
 
-Adding oat milk:
-1. Create `Soy.java` — one new class
-2. No edits to `Beverage`, `HouseBlend`, `Mocha`, `Whip`
-
-That's OCP.
+The outside one is **asked** first. The inside one **answers** first.
 
 </v-click>
 
@@ -230,23 +452,61 @@ That's OCP.
 layout: default
 ---
 
-# Inheritance for Type-Matching, Not Behavior
+# And the Double Mocha?
 
-> "Favor composition over inheritance" — but Decorator uses inheritance!
+`new Whip(new Mocha(new Mocha(new Soy(new HouseBlend()))))`
+
+<img :src="'/double-mocha-order.png'" style="max-height: 390px; margin: 0 auto; display: block;" />
+
+---
+layout: default
+---
+
+# The Same Shape, for Any Program
+
+<img :src="'/decorator-class-diagram.png'" style="max-height: 430px; margin: 0 auto; display: block;" />
+
+---
+layout: default
+---
+
+# The Decorator Pattern, Defined
+
+> **The Decorator Pattern** attaches additional responsibilities to an object dynamically. Decorators provide a flexible alternative to subclassing for extending functionality.
 
 <v-click>
 
-The inheritance in `CondimentDecorator extends Beverage` is **type matching only**.
+| Role | Its job | In the coffee shop |
+|---|---|---|
+| Component | The type everything shares | `Beverage` |
+| Concrete component | The real thing we wrap | `DarkRoast` |
+| Decorator | Is a component, has a component | `CondimentDecorator` |
+| Concrete decorator | Asks inside, then adds something | `Mocha` |
 
-- We inherit the type so a decorated drink is still a `Beverage` — stackable, passable anywhere a `Beverage` is expected.
-- We do **not** inherit behavior. The actual `cost()` comes through the composition chain at runtime.
+</v-click>
+
+---
+layout: default
+---
+
+# But Wait, Isn't That Inheritance?
+
+> Session 1: "favor composition over inheritance". But `CondimentDecorator extends Beverage`! Is this the same mistake as `RubberDuck` inheriting `fly()`?
+
+<v-click>
+
+| | What we inherit | Example |
+|---|---|---|
+| Session 1 | **Behavior** (code) | `RubberDuck` got `fly()`, and didn't want it |
+| Decorator | The **type** | `Mocha` can go anywhere a `Beverage` can go |
 
 </v-click>
 
 <v-click>
 
-Session 1's anti-pattern: `RubberDuck` **inherited behavior** (`fly()`) it should never have.  
-Decorator: only borrows the type. Behavior is always delegated.
+The price comes from the object **inside** the wrapper. That's composition.
+
+**Inherit the type. Compose the behavior.**
 
 </v-click>
 
@@ -255,43 +515,29 @@ layout: section
 ---
 
 # Exercise
-## Add a Condiment
+## Refactor the Coffee Shop
 
 ---
 layout: default
 ---
 
-# Step 1 — Complete the Skeleton (~15 min)
+# The Coffee Shop
 
-Open this exercise project in IntelliJ. `Espresso` and `HouseBlend` are complete.  
-`CondimentDecorator`, `Mocha`, and `Whip` have `// TODO:` comments.
+Open the **`decorator`** folder in IntelliJ and follow its `README.md`. The switches already work. **Change the design, not the output.**
 
-Fill them in, then press ▶ next to `main` in `StarbuzzCoffee.java`. Expected output:
+**Step 1 (~4 min)** — press ▶ next to `main` in `StarbuzzCoffee.java`. Then try to order a double mocha.
 
 ```
 Espresso $1.99
-House Blend Coffee, Mocha, Mocha, Whip $1.39
+House Blend Coffee, Mocha, Whip $1.19
+Dark Roast Coffee, Milk, Mocha, Whip $1.39
 ```
 
-**Do not** modify `Beverage`, `Espresso`, or `HouseBlend`.
+**Step 2 (~20 min)** — README Steps 1 to 4: refactor to Decorator. The test stays green.
 
----
-layout: default
----
+**Step 3 (~8 min)** — README Step 5: add `Soy`. **You may not open `Beverage.java`.**
 
-# Step 2 — Add Soy (~10 min)
-
-Create `Soy.java`:
-- Adds ", Soy" to the description
-- Adds $0.15 to the cost
-
-Also create `DarkRoast.java` (cost: $0.99), then add a soy dark roast order to `StarbuzzCoffee.main`.
-
-**Rule**: no beverage and no decorator changes. Only `StarbuzzCoffee.main` gains the new order.
-
-```
-Dark Roast Coffee, Soy $1.14
-```
+How many lines of `Beverage` did you change to add soy? It should be **zero**.
 
 ---
 layout: default
@@ -300,13 +546,13 @@ class: text-sm
 
 # Recap
 
-- **Open-Closed Principle**: open for extension, closed for modification. Depend on abstractions so new behavior arrives as new classes.
+- **Decorator Pattern**: put a wrapper around an object to add something to it. Ask the inside, then add your own part.
 
-- **Decorator Pattern**: wrap an object in another of the same type to add behavior without subclassing. Stack arbitrarily; the result is always the same type.
+- A decorator **is a** component (so you can wrap it again) and **has a** component (so it can ask the inside).
 
-- The inheritance in Decorator is for **type matching only** — behavior is added through composition, not inheritance.
+- **Inherit the type, compose the behavior.**
 
-- Adding a new condiment costs one new class. Every existing class stays untouched.
+- A new condiment is one new class and zero changed lines in `Beverage`. That's **Open-Closed**.
 
 ---
 layout: section
@@ -318,48 +564,38 @@ layout: section
 layout: default
 ---
 
-# Learning Objectives
+# One Story in Three Chapters
 
-After this session you should be able to:
+A **factory** is a place in the code that makes objects.
 
-<v-click>
+| Chapter | The problem | The answer |
+|---|---|---|
+| 1 | The menu keeps changing | Simple Factory |
+| 2 | Every city wants its own pizza, but the same steps | Factory Method |
+| 3 | The ingredients must match | Abstract Factory |
 
-- Explain why `new` is a source of coupling
+Each one solves the problem that the one before it left behind.
 
-</v-click>
-<v-click>
+---
+layout: section
+---
 
-- Build a **Simple Factory** to consolidate object creation
-
-</v-click>
-<v-click>
-
-- Apply the **Factory Method Pattern** (subclasses decide what to create)
-
-</v-click>
-<v-click>
-
-- Apply the **Abstract Factory Pattern** (families of related objects)
-
-</v-click>
-<v-click>
-
-- Connect both patterns to the **Dependency Inversion Principle**
-
-</v-click>
+# Chapter 1
+## The Menu Keeps Changing
 
 ---
 layout: default
 ---
 
-# The Problem: `new` = concrete dependency
+# The Story — We Open a Pizza Store
 
 ```java
-Pizza orderPizza(String type) {
-    Pizza pizza;
-    if (type.equals("cheese"))     pizza = new CheesePizza();
+public Pizza orderPizza(String type) {
+    Pizza pizza = null;
+
+    if (type.equals("cheese"))         pizza = new CheesePizza();
+    else if (type.equals("greek"))     pizza = new GreekPizza();
     else if (type.equals("pepperoni")) pizza = new PepperoniPizza();
-    // ...menu grows → reopen this method every time
 
     pizza.prepare();
     pizza.bake();
@@ -369,13 +605,11 @@ Pizza orderPizza(String type) {
 }
 ```
 
+The customer chooses the type. Then every pizza goes through the same four steps.
+
 <v-click>
 
-**What varies:** which pizza is created (changes with the menu)
-
-**What stays the same:** the ordering process (prepare/bake/cut/box)
-
-→ Violates OCP. Scattered `if/else` blocks = maintenance nightmare.
+**It works!** Pizzas go out of the door.
 
 </v-click>
 
@@ -383,16 +617,74 @@ Pizza orderPizza(String type) {
 layout: default
 ---
 
-# Step 1 — Simple Factory
+# Then the Phone Rings
 
-Move creation code to a dedicated object:
+**Monday:** "Everybody sells clam and veggie pizza now. Add them."
+
+<v-click>
+
+→ Open `orderPizza()` and add two more `else if` parts.
+
+</v-click>
+
+**Wednesday:** "Nobody buys the Greek pizza. Take it off the menu."
+
+<v-click>
+
+→ Open it again. One wrong `}` and **nobody** can order **any** pizza.
+
+</v-click>
+
+**Friday:** "We're starting home delivery."
+
+<v-click>
+
+→ `HomeDelivery` needs pizzas too, so we **copy** the `if`/`else`. Now every new pizza means two edits.
+
+</v-click>
+
+---
+layout: default
+---
+
+# What Went Wrong? Two Jobs in One Method
+
+| Part of `orderPizza()` | Does it change? |
+|---|---|
+| Choose **which** pizza to create | All the time |
+| Do the **steps**: prepare, bake, cut, box | Almost never |
+
+<v-click>
+
+And the trouble starts at the word `new`:
+
+<img :src="'/new-is-concrete.png'" style="max-height: 170px; margin: 0 auto; display: block;" />
+
+</v-click>
+
+---
+layout: default
+---
+
+# Pause — Discuss
+
+> Somebody must write `new CheesePizza()` somewhere, or there are no pizzas. If not in `orderPizza()`, then where?
+
+---
+layout: default
+---
+
+# Ask the Kitchen — a Simple Factory
+
+The waiter doesn't make the pizza. The waiter asks the **kitchen**. Let's build a kitchen:
 
 ```java
 public class SimplePizzaFactory {
     public Pizza createPizza(String type) {
-        if (type.equals("cheese"))     return new CheesePizza();
-        else if (type.equals("veggie")) return new VeggiePizza();
-        else if (type.equals("clam"))   return new ClamPizza();
+        if (type.equals("cheese"))         return new CheesePizza();
+        else if (type.equals("pepperoni")) return new PepperoniPizza();
+        else if (type.equals("clam"))      return new ClamPizza();
+        else if (type.equals("veggie"))    return new VeggiePizza();
         return null;
     }
 }
@@ -400,47 +692,216 @@ public class SimplePizzaFactory {
 
 <v-click>
 
-One place to change when the menu grows. All clients (`PizzaStore`, `PizzaShopMenu`, `HomeDelivery`) share it.
+```java
+public Pizza orderPizza(String type) {
+    Pizza pizza = factory.createPizza(type);   // no pizza names here at all
+    pizza.prepare(); pizza.bake(); pizza.cut(); pizza.box();
+    return pizza;
+}
+```
 
 </v-click>
-
----
-layout: image
-image: /simple-factory-class-diagram.png
-backgroundSize: contain
----
 
 ---
 layout: default
 ---
 
-# Step 2 — Factory Method
+# Simple Factory — All the Classes
 
-Franchises need regional style, but the *ordering process* must stay uniform.
+<img :src="'/simple-factory-class-diagram.png'" style="max-height: 380px; margin: 0 auto; display: block;" />
+
+Only the factory knows the concrete pizzas.
+
+---
+layout: default
+---
+
+# Back to the Three Phone Calls
+
+**The menu changes** → open `SimplePizzaFactory`. The four steps are safe.
+
+**Home delivery** → it asks the same factory. Nothing is copied.
+
+<v-click>
+
+We didn't remove the `new`. We put it **in one place**.
+
+</v-click>
+
+<v-click>
+
+> Simple Factory isn't one of the formal patterns. It's a common habit (an *idiom*), and a good warm-up for the next two.
+
+</v-click>
+
+---
+layout: section
+---
+
+# Chapter 2
+## New York and Chicago
+
+---
+layout: default
+---
+
+# The Story — Everybody Wants Our Store
+
+<img :src="'/ethan-and-joel.png'" style="max-height: 330px; margin: 0 auto; display: block;" />
+
+**Different:** each city makes its own style of pizza.  
+**The same:** every store does our four steps.
+
+---
+layout: default
+---
+
+# First Attempt — a Factory for Each City
+
+<img :src="'/franchise-factories.png'" style="max-height: 250px; margin: 0 auto; display: block;" />
 
 ```java
-public abstract class PizzaStore {
-    public Pizza orderPizza(String type) {  // process locked in superclass
-        Pizza pizza = createPizza(type);
-        pizza.prepare(); pizza.bake(); pizza.cut(); pizza.box();
-        return pizza;
-    }
-    abstract Pizza createPizza(String type); // subclass decides what to make
-}
+PizzaStore nyStore      = new PizzaStore(new NYPizzaFactory());        // thin crust
+PizzaStore chicagoStore = new PizzaStore(new ChicagoPizzaFactory());   // deep dish
 ```
 
 <v-click>
 
+**It works!** Ethan is happy, and Joel is happy.
+
+</v-click>
+
+---
+layout: two-cols
+---
+
+# Then We Visit the Stores
+
+He uses our factory. But he wrote the steps himself:
+
+```java
+// somewhere in Chicago
+Pizza pizza =
+    chicagoFactory.createPizza("cheese");
+pizza.prepare();
+pizza.bake();
+pizza.bake();   // "extra crispy"
+pizza.box();    // forgot to cut it!
+```
+
+<v-click>
+
+Java doesn't complain. **Joel does.**
+
+</v-click>
+
+::right::
+
+<img :src="'/franchise-chef.png'" style="max-height: 420px; margin: 0 auto; display: block;" />
+
+---
+layout: statement
+---
+
+# How can a city choose its own pizza, but not its own steps?
+
+---
+layout: default
+---
+
+# A Form With One Empty Line
+
+The head office prints a form. Every city gets the same one:
+
+> 1. Create the pizza: `__________________` ← *each city fills this in*
+> 2. Prepare it.
+> 3. Bake it.
+> 4. Cut it.
+> 5. Box it.
+
+<v-click>
+
+| The form | The pattern | Pizza store |
+|---|---|---|
+| The form | Creator | `PizzaStore` |
+| The empty line | Factory method | `abstract createPizza(...)` |
+| Filled in by one city | Concrete creator | `NYPizzaStore` |
+| What comes out | Product | `Pizza` |
+
+</v-click>
+
+---
+layout: default
+---
+
+# The Parent Has the Steps
+
+```java
+public abstract class PizzaStore {
+
+    public Pizza orderPizza(String type) {
+        Pizza pizza = createPizza(type);       // the empty line
+
+        pizza.prepare();
+        pizza.bake();
+        pizza.cut();
+        pizza.box();
+        return pizza;
+    }
+
+    // the factory method: each store decides which pizza to create
+    abstract Pizza createPizza(String type);
+}
+```
+
+---
+layout: default
+---
+
+# The Child Chooses the Pizza
+
 ```java
 public class NYPizzaStore extends PizzaStore {
-    Pizza createPizza(String item) {
-        if (item.equals("cheese")) return new NYStyleCheesePizza();
-        // ...
+
+    Pizza createPizza(String type) {
+        if (type.equals("cheese")) {
+            return new NYStyleCheesePizza();
+        } else if (type.equals("veggie")) {
+            return new NYStyleVeggiePizza();
+        }
+        return null;
     }
 }
 ```
 
-</v-click>
+`ChicagoPizzaStore` looks the same, with Chicago pizzas. There are **no steps** here, so there's nothing to forget.
+
+---
+layout: default
+---
+
+# Pause — So Who *Does* Decide?
+
+<img :src="'/who-decides.png'" style="max-height: 330px; margin: 0 auto; display: block;" />
+
+---
+layout: two-cols
+---
+
+# Follow Ethan's Order
+
+**You** decide, when you write `new NYPizzaStore()`.
+
+1. Create the New York store
+2. `orderPizza("cheese")` runs in the **parent**
+3. `createPizza("cheese")` runs in the **child**
+4. The parent does the four steps
+
+The parent only knows that it has *a* `Pizza`.
+
+::right::
+
+<img :src="'/ethan-order.png'" style="max-height: 450px; margin: 0 auto; display: block;" />
 
 ---
 layout: image
@@ -449,55 +910,127 @@ backgroundSize: contain
 ---
 
 ---
-layout: image
-image: /factory-method-pattern-defined.png
-backgroundSize: contain
+layout: default
 ---
+
+# The Same Shape, for Any Program
+
+<img :src="'/factory-method-pattern-defined.png'" style="max-height: 420px; margin: 0 auto; display: block;" />
 
 ---
 layout: default
 ---
 
-# Factory Method — Pattern Definition
+# The Factory Method Pattern, Defined
 
-> **The Factory Method Pattern** defines an interface for creating an object, but lets subclasses decide which class to instantiate.
+In plain words: **the parent does the steps, and the child chooses what to create.**
 
-| Role | Pizza example |
-|---|---|
-| Creator (abstract) | `PizzaStore` |
-| ConcreteCreator | `NYPizzaStore`, `ChicagoPizzaStore` |
-| Product (abstract) | `Pizza` |
-| ConcreteProduct | `NYStyleCheesePizza`, etc. |
+> **The Factory Method Pattern** defines an interface for creating an object, but lets subclasses decide which class to instantiate. Factory Method lets a class defer instantiation to subclasses.
+
+<v-click>
+
+California wants a store too? Write `CaliforniaPizzaStore` and its pizzas.  
+`PizzaStore`, New York and Chicago **don't change**. That's Open-Closed.
+
+</v-click>
+
+---
+layout: two-cols
+---
+
+# No Factory: Count the Arrows
+
+One `PizzaStore` creates every pizza for every city. **Eight** arrows leave it.
+
+<img :src="'/dependent-pizza-store-diagram.png'" style="max-height: 330px;" />
+
+::right::
+
+# With the Factory Method
+
+**One** arrow leaves it, to the abstract `Pizza`. That's Dependency Inversion.
+
+<img :src="'/dip-after-factory-method.png'" style="max-height: 330px;" />
+
+---
+layout: section
+---
+
+# Chapter 3
+## The Wrong Sauce
 
 ---
 layout: default
 ---
 
-# Factory Method + DIP
+# The Story — "My New York Pizza Tastes Wrong"
 
-Before (dependent store — high-level depends on low-level concretes):
+The store did every step. But it used **Chicago's sauce**, because it was cheaper.
 
-<img :src="'/dependent-pizza-store-diagram.png'" style="height: 180px; object-fit: contain;" />
-
-After Factory Method (both depend on `Pizza` abstraction):
-
-<img :src="'/dip-after-factory-method.png'" style="height: 180px; object-fit: contain;" />
+<img :src="'/region-menus.png'" style="max-height: 350px; margin: 0 auto; display: block;" />
 
 ---
 layout: default
 ---
 
-# Step 3 — Abstract Factory
+# The Code Lets It Happen
 
-Enforce **ingredient quality** across franchises by creating a *family* of ingredients:
+```java
+public class NYStyleCheesePizza extends Pizza {
+    void prepare() {
+        dough  = new ThinCrustDough();
+        sauce  = new PlumTomatoSauce();   // oops! That's Chicago's sauce
+        cheese = new ReggianoCheese();
+    }
+}
+```
+
+<v-click>
+
+`PlumTomatoSauce` is a `Sauce`, so Java is happy. Only Ethan isn't.
+
+</v-click>
+
+<v-click>
+
+Each pizza picks its ingredients **one by one**. Nothing says that they must match.
+
+</v-click>
+
+---
+layout: two-cols
+---
+
+# Ingredients Come in Families
+
+Each grey shape is one **family**. They belong together.
+
+<v-click>
+
+**The idea:** one **supplier** for each city.
+
+The New York store calls the New York supplier for everything. That supplier *has no* plum tomato sauce.
+
+You can't mix, because you only call one place.
+
+</v-click>
+
+::right::
+
+<img :src="'/ingredient-families.png'" style="max-height: 450px; margin: 0 auto; display: block;" />
+
+---
+layout: default
+---
+
+# The Supplier — an Abstract Factory
 
 ```java
 public interface PizzaIngredientFactory {
-    Dough    createDough();
-    Sauce    createSauce();
-    Cheese   createCheese();
-    Clams    createClam();
-    // ...
+    Dough  createDough();
+    Sauce  createSauce();
+    Cheese createCheese();
+    Clams  createClam();
 }
 ```
 
@@ -512,7 +1045,47 @@ public class NYPizzaIngredientFactory implements PizzaIngredientFactory {
 }
 ```
 
+The whole family is in one class.
+
 </v-click>
+
+---
+layout: default
+---
+
+# The Pizza Asks Its Supplier
+
+```java
+public class CheesePizza extends Pizza {
+    private PizzaIngredientFactory ingredientFactory;
+
+    public CheesePizza(PizzaIngredientFactory ingredientFactory) {
+        this.ingredientFactory = ingredientFactory;
+    }
+
+    void prepare() {
+        dough  = ingredientFactory.createDough();    // no ingredient names here at all
+        sauce  = ingredientFactory.createSauce();
+        cheese = ingredientFactory.createCheese();
+    }
+}
+```
+
+`NYPizzaStore` chooses the supplier **once**: `new CheesePizza(ingredientFactory)`
+
+---
+layout: default
+---
+
+# Follow Ethan's Order Again
+
+<img :src="'/ingredient-factory-order.png'" style="max-height: 430px; margin: 0 auto; display: block;" />
+
+---
+layout: image
+image: /ingredient-factory-classes.png
+backgroundSize: contain
+---
 
 ---
 layout: image
@@ -524,51 +1097,99 @@ backgroundSize: contain
 layout: default
 ---
 
-# Abstract Factory — Pattern Definition
+# The Abstract Factory Pattern, Defined
+
+In plain words: **one object that makes a whole matching set.**
 
 > **The Abstract Factory Pattern** provides an interface for creating families of related or dependent objects without specifying their concrete classes.
 
-| | Factory Method | Abstract Factory |
-|---|---|---|
-| Creates | **one product** | **a family of products** |
-| Mechanism | subclassing | composition |
-| Use when | subclasses decide one type | multiple related objects must stay consistent |
+<v-click>
+
+- A new **city** is easy: one new factory class.
+- A new **ingredient** is expensive: change the interface, and then every factory.
+
+</v-click>
+
+---
+layout: default
+class: text-sm
+---
+
+# The Three Factories Side by Side
+
+| | Simple Factory | Factory Method | Abstract Factory |
+|---|---|---|---|
+| The problem | The menu keeps changing | Own pizza, same steps | Ingredients must match |
+| In plain words | One helper class with all the `new` lines | The parent does the steps, the child chooses | One object that makes a matching set |
+| In our story | `SimplePizzaFactory` | `createPizza()` in `NYPizzaStore` | `NYPizzaIngredientFactory` |
+| Creates | one product | one product | a family of products |
+| How | call a helper object | extend a class | pass in a factory object |
+| Real pattern? | No, an idiom | Yes | Yes |
+
+---
+layout: two-cols
+---
+
+# Just Write `new` When...
+
+- there's only **one class**, and no choice to make
+- the class **almost never changes**: `ArrayList`, `String`, `LocalDate`
+- you're in **`main`**, where concrete names belong
+
+::right::
+
+# Think About a Factory When...
+
+- the same `if`/`else` shows up in a **second place**
+- a test needs a **fake** object
+- several objects **must match**
 
 ---
 layout: default
 ---
 
-# When NOT to Use a Factory
+# Pause — Discuss
 
-A factory is one more class and one more hop when reading. Skip it when:
-
-- There is **one concrete class** and no sign of a second
-- The class is **stable** — `String`, `LocalDate`, your own value objects
-- The caller is already the **composition root** (`main`)
-- Creation is **one `new`** with no decision around it
-
-Reach for one when:
-
-- the same `if/else` over types shows up in a second place
-- a test needs to substitute what gets created
-- a family of objects must stay consistent
+> In the coffee shop we wrote `new Mocha(new HouseBlend())` directly. Should that go through a factory? Give one reason for and one against.
 
 ---
-layout: default
+layout: section
 ---
 
 # Exercise
+## Refactor the Pizza Store
 
-Open this exercise project in IntelliJ. The `Pizza`, `NYStyleCheesePizza`, `ChicagoStyleCheesePizza`, and `PizzaStore` are provided.
+---
+layout: default
+---
 
-**TODO** in `NYPizzaStore.java` and `ChicagoPizzaStore.java`:
-- Implement `createPizza()` to return the correct regional pizza for type `"cheese"`
+# The Pizza Store
 
-Press ▶ next to `main` in `PizzaTestDrive.java`. Last line for each store:
+Open the **`factory`** folder in IntelliJ and follow its `README.md`. One `PizzaStore` makes the pizzas for both cities. **Change the design, not the output.**
 
-```
-Ethan ordered a NY Style Sauce and Cheese Pizza
-Joel ordered a Chicago Style Deep Dish Cheese Pizza
-```
+**Step 1 (~3 min)** — press ▶ next to `main` in `PizzaTestDrive.java`. Then change the first `"NY"` to `"Boston"`. What happens? Change it back.
 
-**Challenge:** Add `NYStyleVeggiePizza` and make `NYPizzaStore` return it for type `"veggie"`. Count the existing classes you change — it should be **one**: `NYPizzaStore`. `PizzaStore` and `Pizza` stay untouched.
+**Step 2 (~9 min)** — README Steps 1 and 2: separate the two jobs, then create `NYPizzaStore` and `ChicagoPizzaStore`. The test stays green.
+
+**Homework** — README Steps 3 and 4: make `PizzaStore` abstract, then open a store in California. **You may not open `PizzaStore.java` for California.**
+
+How many lines of `PizzaStore` did you change for California? It should be **zero**.
+
+---
+layout: default
+class: text-sm
+---
+
+# Recap
+
+- `new` always names a concrete class. Keep it away from code that shouldn't change.
+
+- **Simple Factory**: one helper class with all the `new` lines.
+
+- **Factory Method Pattern**: the parent does the steps, and the child chooses what to create.
+
+- **Abstract Factory Pattern**: one object that makes a whole matching set.
+
+- `PizzaStore` depends only on the abstract `Pizza`. That's **Dependency Inversion**.
+
+- **Decorator adds. Factories create.**
