@@ -171,27 +171,24 @@ layout: two-cols
 layout: section
 ---
 
-# Exercise
-## Design Your Own Strategy
+# Homework
+## Refactor the Sales Report
 
 ---
 layout: default
 ---
 
-# Text Formatter
+# The Sales Report
 
-You're building a text formatter for a reporting tool. Same data, multiple output formats: plain text, HTML, Markdown.
+Open the **`strategy`** folder in IntelliJ and follow its `README.md`. One `ReportPrinter` knows every format. **Change the design, not the output.**
 
-**Step 1 (~10 min) — identify the structure:**
+**Step 1 (~5 min)** — press ▶ next to `main` in `Main.java`. Then change `"HTML"` to `"HTLM"`. What happens? Change it back.
 
-1. What is the **context**?
-2. What is the **strategy interface** (method signature)?
-3. Name at least **three concrete strategies**
-4. What does the context hold, and what does it NOT know?
+**Step 2 (~20 min)** — README Steps 1 to 5: refactor to Strategy. The test stays green.
 
-**Step 2 (~10 min) — sketch the relationships:**
+**Step 3 (~10 min)** — README Step 6: add a CSV format. **You may not open `ReportPrinter.java`.**
 
-Draw a class diagram: context, strategy interface, two or three concrete strategies. Label HAS-A vs. implements arrows.
+How many lines of `ReportPrinter` did you change to add CSV? It should be **zero**.
 
 ---
 layout: default
@@ -833,33 +830,25 @@ layout: section
 ---
 
 # Exercise
-
-## Build the Weather Notification System
+## Refactor the Weather Station
 
 ---
 layout: default
 ---
 
-# Weather Station
+# The Weather Station
 
-**Step 1 (~20 min)** — fill the TODOs in `WeatherData` and `CurrentConditionsDisplay`. In IntelliJ, press ▶ next to `main` in `WeatherStation.java`:
+Open the **`observer`** folder in IntelliJ and follow its `README.md`. It starts from our first attempt. **Change the design, not the output.**
 
-```
-Current conditions: 28.5 C and 65.0% humidity
-Current conditions: 27.2 C and 70.4% humidity
-Current conditions: 26.0 C and 75.0% humidity
-```
+**Step 1 (~4 min)** — press ▶ next to `main` in `WeatherStation.java`. Users want to turn the *statistics* off too. What must you change in `WeatherData`?
 
-**Step 2 (~15 min)** — create `StatisticsDisplay` (average, max, min temperature).
-Register it, push two more readings, remove it, push one more.
+**Step 2 (~18 min)** — README Steps 1 to 4: refactor to Observer. The test is green again at the end.
 
-```
-Avg/Max/Min temperature = 24.5/25.0/24.0
-```
+**Step 3 (~8 min)** — README Step 5: add `HeatIndexDisplay`. **You may not open `WeatherData.java`.**
 
-How many lines of `WeatherData` did you change? It should be **zero**.
+How many lines of `WeatherData` did you change for the new screen? It should be **zero**.
 
-**Step 3 — challenge** — convert push to pull. The output must not change.
+**Challenge (homework)** — README part 6: change push to pull.
 
 ---
 layout: default

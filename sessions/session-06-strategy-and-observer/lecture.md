@@ -154,28 +154,37 @@ What a pattern does *not* give you is finished code. Every application of a patt
 
 ---
 
-## Exercise — Design your own strategy
+## Exercise — Refactor the sales report (homework, ~35 min)
 
-You're building a text formatter for a reporting tool. The formatter needs to produce the same data in multiple output formats: plain text, HTML, and Markdown. The format rules vary; the data is the same.
+Unzip `session-06-strategy-and-observer.zip`. In IntelliJ, choose **File → Open…** and open the **`strategy`** folder. Follow the `README.md` inside it; this is a summary.
 
-### Step 1 — identify the structure (~10 min)
+A coffee shop prints its sales report as plain text, HTML or Markdown. One class, `ReportPrinter`, knows all three formats in a long `if`/`else`. It works. Your job is to refactor it to the Strategy Pattern **without changing what it prints**. A test, `OutputTest`, checks that for you.
 
-Without writing any code, answer these questions:
+### Step 1 — see the problem (~5 min)
 
-1. What is the **context** (the class that delegates)?
-2. What is the **strategy interface** (what method signature does every formatter implement)?
-3. Name at least three **concrete strategies**.
-4. What does the context hold — and what does it *not* need to know about the strategies?
+Press ▶ next to `main` in `Main.java`. You see the same report three times. This is the first one:
 
-### Step 2 — sketch the relationships (~10 min)
+```
+----- page start -----
+Coffee Shop Sales
+Coffee: $120
+Tea: $45
+Cake: $60
+Total: $225
+----- page end -----
+```
 
-Draw a rough class diagram (boxes and arrows on paper is fine) showing:
-- The context class and its strategy field.
-- The strategy interface.
-- Two or three concrete strategy classes.
-- Which arrows are "HAS-A" (composition) and which are "implements."
+Then change `"HTML"` to `"HTLM"` in `Main` and run it again. Java doesn't complain, and one page is empty. Change it back.
 
-You do not need to fill in method bodies. The goal is the *shape*, not the code.
+### Step 2 — refactor (~20 min)
+
+README Steps 1 to 5. Create the `ReportFormat` interface, then `PlainTextFormat`, `HtmlFormat` and `MarkdownFormat`. Then `ReportPrinter` holds a `ReportFormat`, the same way `Duck` holds a `FlyBehavior`. Run the test after every step. The output must stay the same.
+
+### Step 3 — prove it was worth it (~10 min)
+
+README Step 6. Add a CSV format, with one rule: **you may not open `ReportPrinter.java`**.
+
+Count the lines you changed in `ReportPrinter` to add CSV. It should be **zero**.
 
 ---
 
@@ -575,51 +584,55 @@ And wind speed? Add `getWindSpeed()` to `WeatherData`. A screen that wants it ca
 | Adding a new measurement | changes `update()` and every observer | adds one getter; existing observers untouched |
 | Cost | observers receive data they ignore | observers must know the Subject's getters |
 
-*Head First Design Patterns* ends on the pull version for exactly that second row. The exercise below starts with push because it is shorter to write; the last step asks you to convert it.
+*Head First Design Patterns* ends on the pull version for exactly that second row. The exercise below uses push, because the screens already have an `update(...)` with three numbers. The challenge at the end asks you to change it to pull.
 
 > **Pause.** With pull, `CurrentConditionsDisplay` holds a `WeatherData`, not a `Subject`. Is that tighter coupling than before? What did you gain in exchange?
 
 ---
 
-## Exercise — Build the weather notification system
+## Exercise — Refactor the weather station
 
-Unzip `session-06-strategy-and-observer.zip` and open the `session-06-strategy-and-observer` folder in IntelliJ. The duck classes are there too (press ▶ next to `main` in `MiniDuckSimulator.java` to check your Part 1 work); this exercise uses the weather classes.
+In IntelliJ, choose **File → Open…** and open the **`observer`** folder. Follow the `README.md` inside it; this is a summary.
 
-### Step 1 — complete the skeleton (~20 min)
+The program starts with our first attempt: `WeatherData` creates three screens and calls each one. It also has an on/off switch for the forecast, written into `WeatherData` by hand. It works. Your job is to refactor it to the Observer Pattern **without changing what it prints**. A test, `OutputTest`, checks that for you.
 
-Fill in the `// TODO:` comments in `WeatherData.java` and `CurrentConditionsDisplay.java`, then press ▶ next to `main` in `WeatherStation.java` in IntelliJ.
+### Step 1 — see the problem (~4 min)
 
-Expected output:
+Press ▶ next to `main` in `WeatherStation.java`. You see five readings. After the third one, the user turns the forecast off:
 
 ```
 Current conditions: 28.5 C and 65.0% humidity
+Avg/Max/Min temperature = 28.5/28.5/28.5
+Forecast: nothing to compare yet
 Current conditions: 27.2 C and 70.4% humidity
+Avg/Max/Min temperature = 27.9/28.5/27.2
+Forecast: pressure is falling, maybe rain
 Current conditions: 26.0 C and 75.0% humidity
-```
-
-### Step 2 — add a second observer (~15 min)
-
-Create `StatisticsDisplay.java`. It implements `Observer` and `DisplayElement`, and keeps the average, highest and lowest temperature it has seen.
-
-In `WeatherStation.main`, follow the `// TODO:` comment: create a `StatisticsDisplay`, push `(25.0f, 80.0f, 1010.0f)` and `(24.0f, 82.0f, 1009.5f)`, remove the display with `removeObserver`, then push `(23.5f, 85.0f, 1009.0f)`. The program should now print five more lines after the first three:
-
-```
+Avg/Max/Min temperature = 27.2/28.5/26.0
+Forecast: pressure is rising, better weather
 Current conditions: 25.0 C and 80.0% humidity
-Avg/Max/Min temperature = 25.0/25.0/25.0
+Avg/Max/Min temperature = 26.7/28.5/25.0
 Current conditions: 24.0 C and 82.0% humidity
-Avg/Max/Min temperature = 24.5/25.0/24.0
-Current conditions: 23.5 C and 85.0% humidity
+Avg/Max/Min temperature = 26.1/28.5/24.0
 ```
 
-The last measurement prints only the current-conditions line, because the statistics display has left.
+Then read `measurementsChanged()` in `WeatherData.java`. Now users want to turn the *statistics* off too. What must you change in `WeatherData`?
 
-Count the lines you changed in `WeatherData` to add the new display. It should be **zero**.
+### Step 2 — refactor (~18 min)
 
-### Step 3 — challenge: convert to pull (~15 min)
+README Steps 1 to 4. Create `Observer` and `Subject`, make the three screens observers, and give `WeatherData` a list. Then let the screens subscribe themselves, and delete their names from `WeatherData`. Run the test after every step. The code has errors until all four parts of Step 4 are done. That's expected. At the end, the output must be the same.
 
-Change `Observer.update()` to take no arguments, add the three getters to `WeatherData`, and make both displays pull what they need. The output must not change.
+### Step 3 — prove it was worth it (~8 min)
 
-The solution for Steps 1 and 2 will be handed out after class.
+README Step 5: Monday's phone call. Add `HeatIndexDisplay`, with one rule: **you may not open `WeatherData.java`**.
+
+Count the lines you changed in `WeatherData` to add the new screen. It should be **zero**.
+
+### Step 4 — challenge: from push to pull (homework, ~15 min)
+
+README part 6. `Observer.update()` takes no arguments, and each screen asks `WeatherData` for the numbers it needs. The getters are already there. The output must not change.
+
+The solutions for both projects will be handed out after class.
 
 ---
 
