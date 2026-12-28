@@ -26,8 +26,8 @@ You get the Java exercise for each session as a ZIP in class.
 | 5 | [`session-05-dip-and-solid`](sessions/session-05-dip-and-solid/lecture.md) | Stable vs. volatile; Abstract Factory; all five SOLID principles together | **D**ependency Inversion · SOLID together | `Main` |
 | 6 | [`session-06-strategy-and-observer`](sessions/session-06-strategy-and-observer/lecture.md) | Ducks again; Weather Station; push vs. pull | **Strategy** · **Observer** | `MiniDuckSimulator`, `WeatherStation` |
 | 7 | [`session-07-decorator-and-factory`](sessions/session-07-decorator-and-factory/lecture.md) | Starbuzz Coffee; Pizza stores | **Decorator** · **Simple Factory** · **Factory Method** · **Abstract Factory** | `StarbuzzCoffee`, `PizzaTestDrive` |
-| 8 | [`session-08-singleton-and-command`](sessions/session-08-singleton-and-command/lecture.md) | Chocolate Boiler; Remote Control | **Singleton** · **Command** | `RemoteLoader` |
-| 9 | [`session-09-adapter-facade-template`](sessions/session-09-adapter-facade-template/lecture.md) | Turkey adapter; wrapping a vendor API; Home Theater; Coffee/Tea | **Adapter** · **Facade** · **Template Method** | `DuckTestDrive`, `NotifierTestDrive`, `HomeTheaterTestDrive`, `BeverageTestDrive` |
+| 8 | [`session-08-singleton-and-command`](sessions/session-08-singleton-and-command/lecture.md) | Chocolate Boiler; Remote Control | **Singleton** · **Command** | `RemoteLoader`, `ChocolateFactory` |
+| 9 | [`session-09-adapter-facade-template`](sessions/session-09-adapter-facade-template/lecture.md) | Turkey adapter; wrapping a vendor API; Home Theater; Coffee/Tea | **Adapter** · **Facade** · **Template Method** | `SchoolApp`, `HomeTheaterTestDrive`, `BeverageTestDrive` |
 | 10 | [`session-10-iterator-composite-state`](sessions/session-10-iterator-composite-state/lecture.md) | Diner/Pancake menus; menu trees; Gumball Machine; midterm review | **Iterator** · **Composite** · **State** | `MenuTestDrive`, `GumballMachineTestDrive`; `composite/`; `midterm-review/` |
 | 11 | [`session-11-proxy-and-compound-mvc`](sessions/session-11-proxy-and-compound-mvc/lecture.md) | Proxies; MVC; the patterns we skip | **Proxy** · **Compound Patterns** · **MVC** | `ProxyTestDrive`, `MvcTestDrive` |
 | 12 | [`session-12-component-cohesion-coupling`](sessions/session-12-component-cohesion-coupling/lecture.md) | Component diagrams; the instability metric | **REP** · **CCP** · **CRP** · **ADP** · **SDP** · **SAP** | paper exercise |
@@ -43,6 +43,8 @@ You get the Java exercise for each session as a ZIP in class.
    `src/main/java` have `// TODO:` comments telling you what to write.
 3. **Fill in the TODOs**, then click the green ▶ next to `main` in the class from the "Run this"
    column. Check your output against the lecture.
+   Sessions 6 to 9 have no TODOs. The program already works, and you refactor it by following the
+   `README.md` in the exercise folder. A test checks that the output stays the same.
 4. **Stuck?** The solution comes out after class.
 
 ### Running the code
@@ -50,7 +52,7 @@ You get the Java exercise for each session as a ZIP in class.
 Each exercise is a Maven project, so IntelliJ sets everything up when you open the folder. No
 config, no terminal. If it asks for a JDK, pick **Download JDK** and choose version 27.
 
-Open one exercise folder at a time. Session 10 has three of them, one per sub-folder.
+Open one exercise folder at a time. Sessions 6 to 10 have two or three of them, one per sub-folder.
 
 The exercises for sessions 2 and 5 won't compile until you finish them. That's on purpose, and
 the lecture explains why. Everything else compiles and runs straight out of the ZIP.

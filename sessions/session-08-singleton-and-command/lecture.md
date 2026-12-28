@@ -277,50 +277,63 @@ This is the **Null Object** pattern — a do-nothing stand-in that eliminates nu
 
 ---
 
-## Exercise
+## Exercise — Refactor the remote control
 
-Open this exercise project in IntelliJ IDEA. `Light.java`, `Stereo.java`, `Command.java`, `NoCommand.java` and `RemoteControl.java` are provided. `ChocolateBoiler.java` is a finished Singleton for you to read.
+Unzip `session-08-singleton-and-command.zip`. In IntelliJ, choose **File → Open…** and open the **`command`** folder. Follow the `README.md` inside it; this is a summary.
 
-### Step 1 — implement the commands (~20 min)
+The program starts with a remote that knows every device: slot 0 is the light, slot 1 is the stereo, and each button is an `if`/`else`. It works. Your job is to refactor it to the Command Pattern **without changing what it prints**. A test, `OutputTest`, checks that for you.
 
-1. Implement `LightOnCommand` and `LightOffCommand`, including `undo()`.
-2. Implement `StereoOnWithCDCommand` — `execute()` calls `stereo.on()`, `stereo.setCD()`, `stereo.setVolume(11)`.
-3. Implement `StereoOffCommand`.
+### Step 1 — see the problem (~3 min)
 
-### Step 2 — load the remote (~10 min)
-
-In `RemoteLoader.main()`, follow the `// TODO:` comments: put the light commands in slot 0 and the stereo commands in slot 1, press on and off for both, then test undo. Press ▶ next to `main` in `RemoteLoader.java` in IntelliJ.
-
-Expected output (the slot table is shortened here; it prints all seven slots):
+Press ▶ next to `main` in `RemoteLoader.java`:
 
 ```
------- Remote Control -------
-[slot 0] LightOnCommand                 LightOffCommand
-[slot 1] StereoOnWithCDCommand          StereoOffCommand
-[slot 2] NoCommand                      NoCommand
-...
-
+--- Slot 0: on, off ---
 Living Room light is on
 Living Room light is off
+--- Slot 1: on, off, undo ---
 Living Room stereo is on
 Living Room stereo is set for CD input
 Living Room stereo volume set to 11
 Living Room stereo is off
-
---- Undo test ---
+Living Room stereo is on
+--- Slot 0: on, undo ---
 Living Room light is on
 Living Room light is off
+--- Slot 5 is empty: on, undo ---
+Nothing happened.
 ```
 
-### Step 3 — challenge: a macro command (~15 min)
+Then swap the light and the stereo in `onButtonWasPushed` only, and run it again. Slot 0 turns the stereo on and the light off. Change it back.
 
-Write `MacroCommand`, a `Command` that holds an array of other commands. `execute()` runs them all in order; `undo()` undoes them in **reverse** order. Put a "party mode" macro (light on + stereo on) in slot 2. You should not need to change `RemoteControl` at all — to the remote, a macro is just another `Command`.
+### Step 2 — refactor (~20 min)
 
-### Step 4 — make the boiler safe (~5 min)
+README Steps 1 to 4. Create `Command`, then the four commands for the light and the stereo. Give the remote seven slots, filled with `NoCommand`. Then delete the `if`/`else` from the buttons. Run the test after every step. The output must stay the same.
 
-`ChocolateBoiler` uses the classic lazy `getInstance()`, which is not thread-safe. Rewrite it as an `enum` with a single constant. Which lines disappear?
+### Step 3 — prove it was worth it (homework, ~10 min)
 
-The solution is handed out after class.
+README Step 5. Put a garage door on slot 2, with one rule: **you may not open `RemoteControl.java`**.
+
+Count the lines you changed in `RemoteControl` to add the garage door. It should be **zero**.
+
+### Step 4 — challenge: party mode (homework, ~15 min)
+
+README part 6. Write `MacroCommand`, a `Command` that holds an array of other commands. `execute()` runs them all in order; `undo()` undoes them in the **opposite** order. To the remote, a macro is just another `Command`.
+
+---
+
+## Exercise — Refactor the chocolate boiler (homework)
+
+In IntelliJ, open the **`singleton`** folder and follow its `README.md`. This is a summary.
+
+A chocolate factory has one boiler, and two shifts share it. It works, but only a comment says *"please never create another one"*. Refactor it to the Singleton Pattern without changing what it prints.
+
+1. **See the problem (~5 min).** Write `new ChocolateBoiler()` in the evening shift. The boiler is filled twice, and Java doesn't complain.
+2. **Refactor (~10 min).** README Steps 1 to 3: add `getInstance()`, use it in both shifts, and make the constructor `private`. Now Java refuses the second boiler.
+3. **Two shifts at the same moment (~5 min).** README Step 4: twenty threads ask for the boiler together. This test is red with the lazy `getInstance()`. One word fixes it.
+4. **Challenge (~5 min).** README part 6: turn the boiler into an `enum`. Which lines disappear?
+
+The solutions for both projects will be handed out after class.
 
 ---
 

@@ -121,7 +121,7 @@ layout: default
 
 # Pause — Discuss
 
-> The exercise at the end asks you to wrap a third-party API behind an Adapter you control. Why is that valuable? What happens when the vendor changes their API?
+> The first exercise at the end asks you to wrap a third-party API behind an Adapter you control. Why is that valuable? What happens when the vendor changes their API?
 
 ---
 layout: default
@@ -321,19 +321,34 @@ Low-level parts plug in. High-level parts stay in control.
 layout: default
 ---
 
-# Exercise
+# Exercise — The School's SMS Messages
 
-Open this exercise project in IntelliJ. Press ▶ next to `main` in each test drive below.
+Open the **`adapter`** folder in IntelliJ and follow its `README.md`. The app already works. **Change the design, not the output.**
 
-**1. Adapter:** fill in `TurkeyAdapter` (`quack()` → `gobble()`, `fly()` × 5). Run `DuckTestDrive.java`.
+**Step 1 (~4 min)** — press ▶ next to `main` in `SchoolApp.java`. Then send `message` instead of `text` in `HomeworkNotice`. What happens? Change it back.
 
-**2. Adapter for a third-party API:** `ThirdPartySmsClient` is a vendor class you cannot change. Implement `SmsNotifierAdapter` so the app only sees *our* `Notifier`. Run `NotifierTestDrive.java`.
+**Step 2 (~15 min)** — README Steps 1 to 4: create `Notifier` and `SmsNotifierAdapter`. The test stays green.
 
-**3. Facade:** fill in `watchMovie()` and `endMovie()` in `HomeTheaterFacade`. Run `HomeTheaterTestDrive.java`.
+**Step 3 (~6 min)** — README Step 5: a new SMS company. **You may not open `ClassReminder.java` or `HomeworkNotice.java`.**
 
-**4. Template Method:** fill in `brew()` and `addCondiments()` in `Tea` and `Coffee`. Run `BeverageTestDrive.java`.
+How many lines did you change in those two classes? It should be **zero**.
 
-> The school switches SMS vendor next year. Which files change?
+---
+layout: default
+---
+
+# Homework — Facade and Template Method
+
+Two more folders, and each one has its own `README.md`. **Change the design, not the output.**
+
+**`facade`** — a wall panel and a voice assistant repeat the same steps for six devices.
+Create `HomeTheaterFacade`. Then add a `PhoneApp` that **doesn't contain the name of any device**.
+
+**`template-method`** — `Tea` and `Coffee` each know the whole recipe.
+Move it up into `CaffeineBeverage`. Then add `HotChocolate`. **You may not open `CaffeineBeverage.java`.**
+
+**Challenge:** make a black coffee with a hook.
+
 ---
 layout: default
 class: text-sm

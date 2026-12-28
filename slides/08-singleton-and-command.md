@@ -366,27 +366,35 @@ layout: default
 class: text-sm
 ---
 
-# Exercise
+# Exercise — The Remote Control
 
-Open this exercise project in IntelliJ.
+Open the **`command`** folder in IntelliJ and follow its `README.md`. The remote already works. **Change the design, not the output.**
 
-**Command TODO:**
-1. Implement `LightOnCommand`, `LightOffCommand`, `StereoOnWithCDCommand`, `StereoOffCommand` (with `undo()`)
-2. Fill in `RemoteLoader.main()` — light in slot 0, stereo in slot 1, press all buttons
-3. Test undo: press slot 0 on → `undoButtonWasPushed()` → light turns off
-4. Press ▶ next to `main` in `RemoteLoader.java`
+**Step 1 (~3 min)** — press ▶ next to `main` in `RemoteLoader.java`. Then swap the light and the stereo in `onButtonWasPushed` only. What does slot 0 do now? Change it back.
 
-```
---- Undo test ---
-Living Room light is on
-Living Room light is off
-```
+**Step 2 (~20 min)** — README Steps 1 to 4: refactor to Command. The test stays green.
 
-**Challenge:** `MacroCommand` — a "party mode" in slot 2, undone in reverse order. `RemoteControl` must not change.
+**Homework** — README Step 5: put a garage door on slot 2. **You may not open `RemoteControl.java`.**
 
-**Singleton:** rewrite `ChocolateBoiler` as an `enum`. Which lines disappear?
+How many lines of `RemoteControl` did you change for the garage door? It should be **zero**.
+
+**Challenge:** `MacroCommand`, a "party mode" that is undone in the opposite order.
+
+---
+layout: default
+---
+
+# Homework — The Chocolate Boiler
+
+Open the **`singleton`** folder and follow its `README.md`. One boiler, two shifts, and only a comment says *"please never create another one"*.
+
+1. Write `new ChocolateBoiler()` in the evening shift. What happens to the chocolate?
+2. README Steps 1 to 3: refactor to Singleton. Now Java refuses the second boiler.
+3. README Step 4: twenty threads ask for the boiler at the same moment. The test is **red**. One word fixes it.
+4. **Challenge:** turn the boiler into an `enum`. Which lines disappear?
 
 **Mini-project #1 is due today.**
+
 ---
 layout: default
 class: text-sm

@@ -83,7 +83,7 @@ Three roles:
 | **Adapter** | `TurkeyAdapter` — implements Target, wraps Adaptee |
 | **Adaptee** | `Turkey` — the incompatible class being adapted |
 
-> **Pause.** The exercise at the end asks you to wrap a third-party API behind an Adapter you control. Why is that valuable? What happens when the vendor changes their API?
+> **Pause.** The first exercise at the end asks you to wrap a third-party API behind an Adapter you control. Why is that valuable? What happens when the vendor changes their API?
 
 ---
 
@@ -303,56 +303,51 @@ The high-level component (`CaffeineBeverage`) calls the low-level components (`T
 
 ---
 
-## Exercise
+## Exercise — Refactor the school's SMS messages
 
-Open this exercise project in IntelliJ IDEA. There are four small programs in the project; each has its own test drive.
+This is the adapter you will write most often in real work. Unzip `session-09-adapter-facade-template.zip`. In IntelliJ, choose **File → Open…** and open the **`adapter`** folder. Follow the `README.md` inside it; this is a summary.
 
-### 1. Adapter — Turkey as a Duck (~10 min)
+A school app sends reminders and homework by SMS. `ThirdPartySmsClient` stands in for a vendor's library: you can't change it, and its rules are copied into every class that sends a message. It works. Your job is to refactor it to the Adapter Pattern **without changing what it prints**. A test, `OutputTest`, checks that for you.
 
-- `Duck.java`, `Turkey.java`, and `WildTurkey.java` are provided.
-- `TurkeyAdapter.java` has `// TODO:` comments. Implement `quack()` and `fly()`.
-- Press ▶ next to `main` in `DuckTestDrive.java` in IntelliJ. The adapter should gobble once and fly five short hops.
+### Step 1 — see the problem (~4 min)
 
-### 2. Adapter — wrap a third-party API (~20 min)
-
-This is the adapter you will write most often in real work. `ThirdPartySmsClient` stands in for a vendor library: you cannot change it, and its method (`submitTextMessage(countryCode, localNumber, text)`) does not look like anything in your application. Your application wants to talk to `Notifier`, an interface **you** own.
-
-- Implement `SmsNotifierAdapter.notifyUser(...)` following the `// TODO:` steps: split the phone number, cut long messages to 160 characters, call the vendor, check the status.
-- Press ▶ next to `main` in `NotifierTestDrive.java` in IntelliJ. Expected output (the second line is cut at 160 `x` characters):
+Press ▶ next to `main` in `SchoolApp.java` (the second line is shortened here; the program cuts it at 160 characters):
 
 ```
 [vendor SMS] +855 12345678 : Design Patterns class starts at 6pm. Bring your laptop.
-[vendor SMS] +855 98765432 : xxxxxxxx...
+[vendor SMS] +855 98765432 : Homework: Read chapter 7 and chapter 8 of the book, ...
+SMS failed with status 400
 ```
 
-> **Pause.** Next year the school switches SMS vendors. Which files change? Which files do not even need to be recompiled?
+Then send the long `message` instead of the cut `text` in `HomeworkNotice`, and run it again. The program crashes: one class forgot one of the vendor's rules. Change it back.
 
-### 3. Facade — home theater (~10 min)
+### Step 2 — refactor (~15 min)
 
-- The six subsystem classes are finished. `HomeTheaterFacade.java` has two methods with `// TODO:` lists.
-- Press ▶ next to `main` in `HomeTheaterTestDrive.java` in IntelliJ. `watchMovie` should print twelve subsystem lines after "Get ready to watch a movie...", and `endMovie` seven after "Shutting movie theater down...".
+README Steps 1 to 4. Create `Notifier`, the interface **you** own. Then create `SmsNotifierAdapter`, which does all the vendor's work. Then change `ClassReminder` and `HomeworkNotice`, one at a time. Run the test after every step. The output must stay the same.
 
-### 4. Template Method — Coffee and Tea (~10 min)
+### Step 3 — prove it was worth it (~6 min)
 
-- `CaffeineBeverage.java` has the template method and abstract steps. Read it.
-- `Tea.java` and `Coffee.java` are stubbed. Fill in `brew()` and `addCondiments()`.
-- Press ▶ next to `main` in `BeverageTestDrive.java` in IntelliJ. Expected output:
+README Step 5. The school finds a cheaper SMS company with different rules. Write `QuickTextAdapter`, with one rule: **you may not open `ClassReminder.java` or `HomeworkNotice.java`**.
 
-```
-Making tea...
-Boiling water
-Steeping the tea
-Pouring into cup
-Adding lemon
+Count the lines you changed in those two classes to support the new vendor. It should be **zero**.
 
-Making coffee...
-Boiling water
-Dripping coffee through filter
-Pouring into cup
-Adding sugar and milk
-```
+---
 
-The solution for all four exercises is handed out after class.
+## Exercise — Refactor the home theater (homework, ~25 min)
+
+Open the **`facade`** folder and follow its `README.md`. This is a summary.
+
+You can start a movie from a panel on the wall or with your voice, and both classes repeat the same long list of steps for six devices. Put the steps into one `HomeTheaterFacade` (README Steps 1 to 4). Then add a `PhoneApp` with one rule: **it may not contain the name of any device** (Step 5).
+
+---
+
+## Exercise — Refactor tea and coffee (homework, ~25 min)
+
+Open the **`template-method`** folder and follow its `README.md`. This is a summary.
+
+`Tea` and `Coffee` start as two separate classes that each know the whole recipe. Move the recipe up into `CaffeineBeverage` (README Steps 1 to 4). Then add `HotChocolate` with one rule: **you may not open `CaffeineBeverage.java`** (Step 5). As a challenge, use a hook to make a black coffee.
+
+The solutions for all three projects will be handed out after class.
 
 ---
 
